@@ -78,9 +78,13 @@ The mobile home score moves with the machine's load. The first run after a build
 
 Lighthouse never scrolls, so these scores include the still image and not Three.js.
 
-## Deploy to Firebase
+## Deploy
 
-The site needs a server for image resizing, revalidation and the webhook, so it runs on [Firebase App Hosting](https://firebase.google.com/docs/app-hosting), not classic Firebase Hosting. App Hosting requires the Blaze plan.
+The site needs a server for image resizing, revalidation and the webhook, so static hosting isn't enough.
+
+**Vercel:** import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. It needs no settings or environment variables until you connect Sanity. Each push to `main` then deploys. The site reads its own address from Vercel; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
+
+**Firebase App Hosting:** this also works, but requires the paid Blaze plan.
 
 1. In the Firebase console, open **App Hosting** and choose **Get started**.
 2. Pick the `europe-west4` region, connect this repository, and set the live branch to `main`.
