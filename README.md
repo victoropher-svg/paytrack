@@ -70,9 +70,11 @@ Lighthouse against a local production build, with bundled content, December 2026
 
 |               | Performance | Accessibility | Best practices | SEO |
 | ------------- | ----------- | ------------- | -------------- | --- |
-| Home, mobile  | 95–98       | 100           | 100            | 100 |
+| Home, mobile  | 87–98       | 100           | 100            | 100 |
 | Home, desktop | 100         | 100           | 100            | 100 |
 | Blog, mobile  | 99          | 100           | 100            | 100 |
+
+The mobile home score moves with the machine's load. The first run after a build is the slowest, because the server is still resizing images; most later runs land at 93 or above.
 
 Lighthouse never scrolls, so these scores include the still image and not Three.js.
 
