@@ -1,0 +1,84 @@
+/* Default: a plain, readable section. This is what no-script visitors, reduced
+   motion and very short screens get. `data-live` is added by the timeline. */
+.stage {
+  display: grid;
+  align-items: center;
+  gap: 40px;
+  padding-block: 24px;
+}
+
+.panel {
+  display: grid;
+  gap: 32px 56px;
+  align-items: center;
+  border-radius: 32px;
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--tint-blue);
+}
+
+@media (min-width: 901px) {
+  .panel {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+.beats {
+  display: grid;
+  gap: 28px;
+}
+
+.beat h3 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+.beat:last-child {
+  order: -1;
+}
+
+.beat:last-child h3 {
+  font-size: clamp(30px, 3.6vw, 50px);
+}
+
+.progress {
+  display: none;
+}
+
+.soFar {
+  visibility: hidden;
+}
+
+/* Live: one beat at a time, stacked in the same cell. */
+.stage[data-live] {
+  height: 100svh;
+}
+
+.stage[data-live] .panel {
+  min-height: min(620px, calc(100svh - 48px));
+}
+
+.stage[data-live] .beat {
+  grid-area: 1 / 1;
+  order: 0;
+}
+
+.stage[data-live] .beat h3 {
+  font-size: clamp(28px, 3.8vw, 54px);
+}
+
+.stage[data-live] .soFar {
+  visibility: visible;
+}
+
+.stage[data-live] .progress {
+  display: flex;
+}
+
+@media (max-width: 900px) {
+  .stage[data-live] .panel {
+    gap: 20px;
+    align-content: center;
+  }
+  .stage[data-live] .beat {
+    align-self: end;
+  }
+}

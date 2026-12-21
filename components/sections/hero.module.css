@@ -1,0 +1,236 @@
+/* The hero has three real layouts (desktop, tablet, phone) with overlapping
+   pieces, which reads better as a stylesheet than as utility classes. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: -86px;
+  padding-top: 86px;
+  background: var(--hero-page);
+}
+
+.band {
+  position: absolute;
+  left: 44%;
+  top: -300px;
+  width: 400px;
+  height: 1700px;
+  transform: rotate(-36deg);
+  opacity: 0.75;
+  background: linear-gradient(
+    180deg,
+    rgb(74 123 255 / 0) 0%,
+    #c7d5ff 26%,
+    #7fa2ff 50%,
+    #9fe0ff 78%,
+    rgb(159 224 255 / 0.1) 100%
+  );
+}
+
+:global([data-theme="dark"]) .band {
+  opacity: 0.6;
+}
+
+.ghost {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 170px;
+  text-align: center;
+  font-size: clamp(120px, 19vw, 310px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  pointer-events: none;
+  color: transparent;
+  background: linear-gradient(180deg, var(--ghost) 25%, transparent 95%);
+  background-clip: text;
+}
+
+.floor {
+  position: absolute;
+  inset-inline: 40px;
+  bottom: 0;
+  height: 26px;
+  border: 2px solid var(--ghost);
+  border-top: 0;
+  pointer-events: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) minmax(280px, 400px);
+  gap: 24px;
+  align-items: start;
+}
+
+.stat {
+  margin-top: 150px;
+  width: 172px;
+  padding: 26px 0 34px;
+  text-align: center;
+  border: 2px solid var(--ghost);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: 760px;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.cta {
+  position: absolute;
+  right: -96px;
+  bottom: 215px;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 30px 60px -30px rgb(20 40 120 / 0.45);
+}
+
+.ring {
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.95);
+}
+
+:global([data-theme="dark"]) .ring {
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+/* The design spins a plain circle, which nobody can see turning.
+   A bead on the ring makes the motion visible. */
+.ring::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4a7bff;
+}
+
+.ring {
+  animation: orbit 20s linear infinite;
+}
+
+.orb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: transform 0.3s;
+}
+
+.cta:hover .orb {
+  transform: rotate(90deg);
+}
+
+.heading {
+  margin-top: 150px;
+}
+
+.sub {
+  display: none;
+}
+
+.panel {
+  position: relative;
+  z-index: 3;
+  max-width: 800px;
+  margin: -200px auto 0;
+  padding: clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 30px 70px -40px rgb(20 40 120 / 0.45);
+}
+
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  }
+  .stat {
+    display: none;
+  }
+  .sub {
+    display: block;
+  }
+  .cta {
+    right: -30px;
+    bottom: 235px;
+  }
+  .panel {
+    margin-top: -165px;
+  }
+  .heading {
+    margin-top: 120px;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ghost,
+  .floor {
+    display: none;
+  }
+  .heading {
+    order: -1;
+    margin-top: 28px;
+    text-align: center;
+  }
+  .sub {
+    margin-inline: auto;
+  }
+  .photo {
+    height: min(560px, 120vw);
+  }
+  .cta {
+    right: 4%;
+    bottom: 150px;
+    width: 128px;
+    height: 128px;
+    font-size: 14px;
+  }
+  .band {
+    left: 30%;
+    width: 260px;
+  }
+  .panel {
+    margin-top: -90px;
+  }
+}
+
+@media (max-width: 600px) {
+  .photo {
+    height: 460px;
+  }
+  .ring {
+    inset: -20px;
+  }
+}

@@ -1,0 +1,26 @@
+# Firebase App Hosting. Settings reference: https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  # One instance keeps the bill bounded, and means a publish from Sanity clears the only page cache there is.
+  maxInstances: 1
+  minInstances: 0
+  cpu: 1
+  memoryMiB: 1024
+
+env:
+  # Change this if the backend gets a different name, region or domain.
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://paytrack--paytrack-84996.europe-west4.hosted.app
+    availability: [BUILD, RUNTIME]
+
+  # Uncomment once the Sanity project exists. The project ID is public; the secret is not, so
+  # create it first with: firebase apphosting:secrets:set paytrack-revalidate-secret
+  #
+  # - variable: NEXT_PUBLIC_SANITY_PROJECT_ID
+  #   value: your-project-id
+  #   availability: [BUILD, RUNTIME]
+  # - variable: NEXT_PUBLIC_SANITY_DATASET
+  #   value: production
+  #   availability: [BUILD, RUNTIME]
+  # - variable: SANITY_REVALIDATE_SECRET
+  #   secret: paytrack-revalidate-secret
+  #   availability: [RUNTIME]

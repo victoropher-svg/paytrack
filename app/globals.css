@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* Theme values, taken one for one from the design's light and dark artboards. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #f5f7fb;
+  --ink: #0a0f1f;
+  --ink-2: #3b4256;
+  --mute: #5b6275;
+  --line: #e4e8f0;
+  --card: #ffffff;
+  --brand: #1e3bb8;
+  --chip: #e8eeff;
+  --tint-blue: #eef2ff;
+  --tint-violet: #f3eeff;
+  --tint-sky: #eaf6ff;
+  --tint-slate: #f1f5f9;
+  --hero-page: #eceff5;
+  --ghost: #ffffff;
+  --hero-bar: linear-gradient(160deg, #0b1e73 0%, #1f45d6 48%, #4e86ff 100%);
+  --brand-text: linear-gradient(90deg, #1e3bb8, #4a7bff);
+  --up: #15803d;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #070a16;
+  --surface: #0d1222;
+  --ink: #f3f5fa;
+  --ink-2: #c4c9d6;
+  --mute: #98a0b5;
+  --line: rgb(255 255 255 / 0.09);
+  --card: #111830;
+  --brand: #8ea8ff;
+  --chip: rgb(142 168 255 / 0.14);
+  --tint-blue: #0f1733;
+  --tint-violet: #15122e;
+  --tint-sky: #0c1a2c;
+  --tint-slate: #111622;
+  --hero-page: #0d1222;
+  --ghost: rgb(255 255 255 / 0.07);
+  --hero-bar: linear-gradient(160deg, #040822 0%, #0e2270 52%, #2347d9 100%);
+  /* Lighter than the design's gradient, whose dark end fails contrast on navy. */
+  --brand-text: linear-gradient(90deg, #6f92ff, #9fc0ff);
+  --up: #4ade80;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-chip: var(--chip);
+  --color-up: var(--up);
+  --color-royal: #2f54eb;
+  --color-navy: #1e3bb8;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* The hero band and marquee bleed past the edge. `clip`, not `hidden`,
+       so the page keeps a single scroll container for ScrollTrigger. */
+    overflow-x: clip;
+  }
+
+  button,
+  summary,
+  label {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4a7bff;
+    outline-offset: 3px;
+  }
+
+  :target {
+    scroll-margin-top: 24px;
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 601px) {
+    padding-inline: 40px;
+  }
+}
+
+@utility display {
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+@utility brand-text {
+  background: var(--brand-text);
+  background-clip: text;
+  color: transparent;
+  /* Tight tracking pushes the last glyph past its box, where the clip would cut it. */
+  padding-inline-end: 0.06em;
+  margin-inline-end: -0.06em;
+  box-decoration-break: clone;
+}
+
+@utility brand-fill {
+  background: linear-gradient(135deg, #1631b8, #4a7bff);
+}
+
+@utility floating {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 40px 80px -40px rgb(20 40 120 / 0.38);
+}
+
+@utility press {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@utility lift {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -32px rgb(10 24 80 / 0.45);
+  }
+}
+
+/* Cards rise into place as they enter the screen. CSS scroll timelines do the
+   work, so there is no script and no hidden content where they're unsupported.
+   Uses `translate`, leaving `transform` free for the hover lift. */
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 56px;
+    scale: 0.975;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
