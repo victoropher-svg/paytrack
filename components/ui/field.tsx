@@ -1,29 +1,38 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useId, useState, type ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowIcon } from "@/components/ui/icons";
 
-type FieldProps = Omit<ComponentProps<"input">, "id"> & { name: string; label: string; error?: string; hint?: string };
+export const controlClass =
+  "h-14 w-full rounded-2xl border border-field bg-card px-4 text-base transition-colors hover:border-mute focus-visible:outline-offset-0 aria-invalid:border-down";
+
+export type FieldProps = Omit<ComponentProps<"input">, "id"> & {
+  name: string;
+  label: string;
+  error?: string;
+  hint?: string;
+};
 
 export function Field({ name, label, error, hint, type = "text", ...input }: FieldProps) {
   const [isRevealed, setIsRevealed] = useState(false);
+  const id = useId();
   const isPassword = type === "password";
   const note = error ?? hint;
 
   return (
     <div>
-      <label htmlFor={name} className="text-[15px] font-semibold">
+      <label htmlFor={id} className="text-[15px] font-semibold">
         {label}
       </label>
       <div className="relative mt-2">
         <input
-          id={name}
+          id={id}
           name={name}
           type={isPassword && isRevealed ? "text" : type}
           aria-invalid={error ? true : undefined}
-          aria-describedby={note ? `${name}-note` : undefined}
-          className={`h-14 w-full rounded-2xl border border-field bg-card px-4 text-base transition-colors hover:border-mute focus-visible:outline-offset-0 aria-invalid:border-down ${isPassword ? "pr-20" : ""}`}
+          aria-describedby={note ? `${id}-note` : undefined}
+          className={`${controlClass} ${isPassword ? "pr-20" : ""}`}
           {...input}
         />
         {isPassword && (
@@ -38,7 +47,7 @@ export function Field({ name, label, error, hint, type = "text", ...input }: Fie
         )}
       </div>
       {note && (
-        <p id={`${name}-note`} className={`mt-2 text-sm ${error ? "font-medium text-down" : "text-mute"}`}>
+        <p id={`${id}-note`} className={`mt-2 text-sm ${error ? "font-medium text-down" : "text-mute"}`}>
           {note}
         </p>
       )}

@@ -1,8 +1,8 @@
 # PayTrack
 
-A marketing site for a money tracker that shows one honest number: what's safe to spend.
+A money tracker that shows one honest number, what's safe to spend, and the marketing site for it.
 
-**PayTrack is a concept.** The company, the figures and the people are made up. The accounts work, but the dashboard behind them shows sample figures. The site says so too, on `/concept`.
+**PayTrack is a concept.** The company and the people on the site are made up. The app behind the login works: accounts, transactions, bills, budgets and goals, saved privately for each person. It doesn't connect to banks, and amounts are in naira only. The site says so too, on `/concept`.
 
 ![The PayTrack home page: a woman holding a phone that shows ₦184,500 safe to spend](docs/home.webp)
 
@@ -15,7 +15,8 @@ A marketing site for a money tracker that shows one honest number: what's safe t
 | A brand mark you can spin, with a coin that changes currency | Three.js                                | [`brand-object.tsx`](components/brand-object/brand-object.tsx), [`scene.ts`](components/brand-object/scene.ts) |
 | The curtain between pages                                    | Framer Motion                           | [`page-transition.tsx`](components/transitions/page-transition.tsx)                                            |
 | Landing pages from reusable sections, and a blog             | Sanity                                  | [`sanity/schema`](sanity/schema), [`queries.ts`](lib/content/queries.ts)                                       |
-| Sign-up, login and the dashboard                             | Firebase Authentication, server actions | [`lib/auth`](lib/auth), [`dashboard/page.tsx`](<app/(web)/dashboard/page.tsx>)                                 |
+| Sign-up and login                                            | Firebase Authentication, server actions | [`lib/auth`](lib/auth)                                                                                         |
+| The money tracker                                            | Cloud Firestore, server actions         | [`lib/money`](lib/money), [`firestore.rules`](firestore.rules), [`dashboard`](<app/(web)/dashboard>)           |
 
 ## Run it
 
@@ -38,7 +39,10 @@ npm run dev
 2. Copy the **Web API key** from **Project settings → General** into `FIREBASE_API_KEY`. If there isn't one, add a web app to the project first.
 3. Run `openssl rand -base64 32` and put the result in `SESSION_SECRET`.
 
-Set both in `.env.local` for local work and in the host's environment variables for the live site. To work without a Firebase project, run `npx firebase-tools emulators:start --only auth --project demo-paytrack` and set `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` with any text as the API key.
+4. Open **Firestore Database**, choose **Create database**, and pick **Standard edition**, the ID `(default)`, a location, and **production mode**. The location can't be changed later. `europe-west2` (London) sits next to the Vercel region in [`vercel.json`](vercel.json).
+5. On its **Rules** tab, replace everything with [`firestore.rules`](firestore.rules) and press **Publish**. Until then, nobody can save anything.
+
+Set the two variables in `.env.local` for local work and in the host's environment variables for the live site. To work without a Firebase project, run `npx firebase-tools emulators:start --only auth,firestore --project demo-paytrack` (it needs Java 25), and set `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` with any text as the API key.
 
 ## Connect Sanity
 
@@ -73,7 +77,11 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 **Reduced motion is a layout, not a switch.** The story becomes a plain list with the finished sum beside it. There's no pin, no curtain and no 3D.
 
-**Login runs on the server.** Forms post to server actions, which call Firebase's REST API and set a signed, http-only cookie. The browser downloads no Firebase SDK, the forms work without JavaScript, and there's no service account to protect. The trade-off is that a session lasts its full seven days, even if the account is disabled in Firebase meanwhile.
+**Login runs on the server.** Forms post to server actions, which call Firebase's REST API and set an encrypted, http-only cookie. The browser downloads no Firebase SDK, and the forms work without JavaScript.
+
+**The database decides who can read what.** Every Firestore request carries the visitor's own Firebase token, so [`firestore.rules`](firestore.rules) guards each one. There's no admin key, so a bug in a page can't show someone else's money.
+
+**Totals change in the same write as the transaction.** Balances, monthly totals and the tax pot are stored, not added up on every visit. Adding, editing and deleting all go through [`effects.ts`](lib/money/effects.ts), in one atomic commit, so a total can't drift from the list. Amounts are whole kobo, so they never pick up rounding errors.
 
 **Small motion stays in CSS.** Reveals use `animation-timeline: view()` and the FAQ uses `<details>`, so neither needs JavaScript. Browsers without scroll timelines show the content straight away.
 
@@ -92,7 +100,7 @@ Lighthouse never touches or scrolls the page, so these scores leave out GSAP and
 
 The site needs a server for image resizing, revalidation and the webhook, so static hosting isn't enough.
 
-**Vercel:** import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. It needs no settings to show the site; accounts and Sanity each need the environment variables above. Each push to `main` then deploys. The site reads its own address from Vercel; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
+**Vercel:** import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. It needs no settings to show the site; the app and Sanity each need the environment variables above. Each push to `main` then deploys. The site reads its own address from Vercel; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
 
 **Firebase App Hosting:** this also works, but requires the paid Blaze plan.
 

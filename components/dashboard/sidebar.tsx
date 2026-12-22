@@ -1,17 +1,11 @@
+import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { TransitionLink } from "@/components/transitions/transition-link";
-import { CalendarIcon, ChartIcon, GridIcon, ListIcon, LogOutIcon, TargetIcon } from "@/components/ui/icons";
+import { LogOutIcon, SettingsIcon } from "@/components/ui/icons";
 import { Mark } from "@/components/ui/logo";
 import { logOut } from "@/lib/auth/actions";
 import type { FirebaseUser } from "@/lib/auth/firebase";
-
-const links = [
-  { label: "Overview", href: "#main", Icon: GridIcon },
-  { label: "Cash flow", href: "#cash-flow", Icon: ChartIcon },
-  { label: "Coming up", href: "#coming-up", Icon: CalendarIcon },
-  { label: "Activity", href: "#activity", Icon: ListIcon },
-  { label: "Budgets", href: "#budgets", Icon: TargetIcon },
-];
+import { SideNav } from "./nav";
 
 /** A side rail on wide screens, a plain top bar on small ones. */
 export function Sidebar({ user }: { user: FirebaseUser }) {
@@ -29,21 +23,7 @@ export function Sidebar({ user }: { user: FirebaseUser }) {
         <span className="text-[22px] font-bold tracking-[-0.04em]">paytrack</span>
       </TransitionLink>
 
-      <nav aria-label="Dashboard" className="hidden min-[1001px]:block">
-        <ul className="grid gap-0.5">
-          {links.map(({ label, href, Icon }) => (
-            <li key={href}>
-              <a
-                href={href}
-                className="flex h-11.5 items-center gap-3 rounded-[14px] px-3.5 text-[15px] text-ink-2 transition-colors hover:bg-ink/6 hover:text-ink"
-              >
-                <Icon size={19} />
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SideNav />
 
       <div className="flex items-center gap-2.5 min-[1001px]:mt-auto min-[1001px]:flex-wrap">
         <span
@@ -58,13 +38,20 @@ export function Sidebar({ user }: { user: FirebaseUser }) {
         </span>
         <div className="flex gap-2 min-[1001px]:w-full">
           <ThemeToggle className="flex-none border-line bg-card" />
+          <Link
+            href="/dashboard/settings"
+            aria-label="Settings"
+            className="press grid size-11 flex-none place-items-center rounded-full border border-line bg-card min-[1001px]:hidden"
+          >
+            <SettingsIcon size={18} />
+          </Link>
           <form action={logOut} className="flex-1">
             <button
               type="submit"
               className="press flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold"
             >
               <LogOutIcon size={16} />
-              Log out
+              <span className="max-[420px]:sr-only">Log out</span>
             </button>
           </form>
         </div>

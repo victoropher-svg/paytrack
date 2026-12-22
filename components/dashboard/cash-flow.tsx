@@ -1,47 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { forecast, months } from "@/lib/dashboard-sample";
-import { compactNaira } from "@/lib/format";
-import { Choice, Panel } from "./panel";
+import { compactNaira, monthName } from "@/lib/format";
+import type { Month } from "@/lib/money/types";
+import { Panel, pillClass, pillGroupClass } from "./panel";
 
-/** The latest real month, counted from the end of the chart. */
-const THIS_MONTH = forecast.length + 1;
-const SCALE_MAX = 1_500_000;
-const height = (amount: number) => `${(amount / SCALE_MAX) * 100}%`;
+/** The next round number above the tallest bar: 1, 2 or 5 and some zeros. */
+function scaleFor(months: Month[]) {
+  const tallest = Math.max(1000_00, ...months.flatMap(({ income, spending }) => [income, spending]));
+  const power = 10 ** Math.floor(Math.log10(tallest));
+  return [1, 2, 5, 10].map((step) => step * power).find((top) => top >= tallest)!;
+}
 
-export function CashFlow() {
-  const [period, setPeriod] = useState<"6" | "12">("6");
-  // Counted from the end, so the same month stays selected when the period changes.
-  const [fromEnd, setFromEnd] = useState(THIS_MONTH);
+export function CashFlow({ months }: { months: Month[] }) {
+  const [period, setPeriod] = useState(6);
+  const [selectedId, setSelectedId] = useState(months.at(-1)!.id);
 
-  const shown = [...months.slice(-Number(period)), ...forecast];
-  const selected = shown.at(-fromEnd) ?? shown.at(-THIS_MONTH)!;
+  const shown = months.slice(-period);
+  const selected = shown.find(({ id }) => id === selectedId) ?? shown.at(-1)!;
   const net = selected.income - selected.spending;
+  const top = scaleFor(shown);
+  const compact = (kobo: number) => compactNaira(kobo / 100);
 
   return (
     <Panel
       id="cash-flow"
       title="Cash flow"
       aside={
-        <Choice
-          label="Period"
-          value={period}
-          onChange={setPeriod}
-          options={[
-            { value: "6", label: "6 months" },
-            { value: "12", label: "12 months" },
-          ]}
-        />
+        <div role="group" aria-label="Period" className={pillGroupClass}>
+          {[6, 12].map((count) => (
+            <button
+              key={count}
+              type="button"
+              aria-pressed={count === period}
+              onClick={() => setPeriod(count)}
+              className={pillClass}
+            >
+              {count} months
+            </button>
+          ))}
+        </div>
       }
     >
       <p aria-live="polite" className="text-sm text-mute tabular-nums">
-        <strong className="font-semibold text-ink">
-          {selected.label}
-          {selected.isForecast && " (forecast)"}
-        </strong>{" "}
-        · In {compactNaira(selected.income)} · Out {compactNaira(selected.spending)} ·{" "}
-        <span className="font-semibold text-up">Net +{compactNaira(net)}</span>
+        <strong className="font-semibold text-ink">{monthName(selected.id)}</strong> · In {compact(selected.income)} ·
+        Out {compact(selected.spending)} ·{" "}
+        <span className={`font-semibold ${net < 0 ? "text-down" : "text-up"}`}>
+          Net {net < 0 ? "−" : "+"}
+          {compact(Math.abs(net))}
+        </span>
       </p>
 
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-mute">
@@ -51,9 +58,6 @@ export function CashFlow() {
         <li className="flex items-center gap-2">
           <span className="size-2.5 rounded-[3px] bg-bar" /> Spending
         </li>
-        <li className="flex items-center gap-2">
-          <span className="hatch size-2.5 rounded-[3px] text-bar" /> Forecast
-        </li>
       </ul>
 
       <div className="mt-4 flex gap-3">
@@ -61,38 +65,33 @@ export function CashFlow() {
           aria-hidden="true"
           className="flex h-[188px] flex-col justify-between text-right text-[11px] text-mute tabular-nums"
         >
-          <span>₦1.5m</span>
-          <span>₦1m</span>
-          <span>₦0.5m</span>
+          <span>{compact(top)}</span>
+          <span>{compact(top / 2)}</span>
           <span>0</span>
         </div>
         <div className="flex min-w-0 flex-1 gap-1">
-          {shown.map((month, index) => {
-            const position = shown.length - index;
-            const isSelected = month === selected;
-            return (
-              <button
-                key={position}
-                type="button"
-                aria-pressed={isSelected}
-                aria-label={`${month.label}${month.isForecast ? " forecast" : ""}: in ${compactNaira(month.income)}, out ${compactNaira(month.spending)}`}
-                onClick={() => setFromEnd(position)}
-                className="group min-w-0 flex-1 text-xs text-mute aria-pressed:font-bold aria-pressed:text-ink"
-              >
-                <span className="flex h-[188px] items-end justify-center gap-[3px] rounded-t-[14px] border-b border-ink/10 transition-colors group-hover:bg-ink/4 group-aria-pressed:bg-ink/7">
-                  <span
-                    className={`w-[34%] max-w-4 rounded-t-md ${month.isForecast ? "hatch text-ink" : "bg-ink"}`}
-                    style={{ height: height(month.income) }}
-                  />
-                  <span
-                    className={`w-[34%] max-w-4 rounded-t-md ${month.isForecast ? "hatch text-bar" : "bg-bar"}`}
-                    style={{ height: height(month.spending) }}
-                  />
-                </span>
-                <span className="mt-2 block">{month.label}</span>
-              </button>
-            );
-          })}
+          {shown.map((month) => (
+            <button
+              key={month.id}
+              type="button"
+              aria-pressed={month === selected}
+              aria-label={`${monthName(month.id).slice(0, 3)} ${month.id.slice(0, 4)}: in ${compact(month.income)}, out ${compact(month.spending)}`}
+              onClick={() => setSelectedId(month.id)}
+              className="group min-w-0 flex-1 text-xs text-mute aria-pressed:font-bold aria-pressed:text-ink"
+            >
+              <span className="flex h-[188px] items-end justify-center gap-[3px] rounded-t-[14px] border-b border-ink/10 transition-colors group-hover:bg-ink/4 group-aria-pressed:bg-ink/7">
+                <span
+                  className="w-[34%] max-w-4 rounded-t-md bg-ink"
+                  style={{ height: `${(month.income / top) * 100}%` }}
+                />
+                <span
+                  className="w-[34%] max-w-4 rounded-t-md bg-bar"
+                  style={{ height: `${(month.spending / top) * 100}%` }}
+                />
+              </span>
+              <span className="mt-2 block">{monthName(month.id).slice(0, period === 12 ? 1 : 3)}</span>
+            </button>
+          ))}
         </div>
       </div>
     </Panel>

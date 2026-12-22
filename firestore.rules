@@ -1,0 +1,15 @@
+rules_version = "2";
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everything a person saves lives under their own ID, and only they can touch it.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{collection}/{id} {
+        allow read, write: if request.auth != null && request.auth.uid == uid
+          && collection in ["accounts", "transactions", "months", "bills", "goals", "budgets"];
+      }
+    }
+  }
+}

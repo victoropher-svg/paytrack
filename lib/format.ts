@@ -6,6 +6,13 @@ export function naira(amount: number): string {
   return `${sign}₦${nairaFormat.format(Math.abs(Math.round(amount)))}`;
 }
 
+/** For saved amounts, which are in kobo. Shows the kobo only when there are any. */
+export function money(kobo: number): string {
+  if (kobo % 100 === 0) return naira(kobo / 100);
+  const text = (Math.abs(kobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2 });
+  return `${kobo < 0 ? "−" : ""}₦${text}`;
+}
+
 /** 1240000 → "₦1.24m", for places too narrow for the full figure. */
 export function compactNaira(amount: number): string {
   if (Math.abs(amount) < 1_000_000) return `${naira(amount / 1000)}k`;
@@ -22,6 +29,16 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export function longDate(iso: string): string {
   return dateFormat.format(new Date(iso));
 }
+
+const shortDateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2026-12-22" → "22 Dec". */
+export const shortDate = (date: string) => shortDateFormat.format(new Date(date));
+
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "2026-12" → "December 2026". */
+export const monthName = (month: string) => monthFormat.format(new Date(`${month}-01`));
 
 const hourFormat = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Lagos" });
 

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { TransitionLink } from "@/components/transitions/transition-link";
 import { logIn, requestPasswordReset, signUp } from "@/lib/auth/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validate";
-import { Field, FormMessage, SubmitButton } from "./fields";
+import { Field, FormMessage, SubmitButton } from "@/components/ui/field";
 
 const formClass = "mt-8 grid gap-5";
 
@@ -73,7 +73,7 @@ export function SignupForm() {
         autoComplete="new-password"
         minLength={MIN_PASSWORD_LENGTH}
         required
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters. This is a concept site, so don't reuse a real one.`}
+        hint={`At least ${MIN_PASSWORD_LENGTH} characters. Don't reuse one from another site.`}
         error={errors?.password}
       />
       <SubmitButton label="Create account" pendingLabel="Creating your account…" />

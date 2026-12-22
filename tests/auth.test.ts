@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { readLogin, readSignup } from "@/lib/auth/validate";
-import { safeToSpend } from "@/lib/dashboard-sample";
 import { compactNaira, greetingAt } from "@/lib/format";
 
 const form = (fields: Record<string, string>) => {
@@ -30,10 +29,6 @@ describe("sign-up form", () => {
 
 it("login doesn't enforce the password length, so older accounts still work", () => {
   expect(readLogin(form({ email: "tobi@example.com", password: "short" })).errors).toEqual({});
-});
-
-it("the dashboard's safe-to-spend figure is the sum of its lines", () => {
-  expect(safeToSpend.lines.reduce((sum, { amount }) => sum + amount, 0)).toBe(safeToSpend.total);
 });
 
 it("shortens naira and greets in Lagos time", () => {
