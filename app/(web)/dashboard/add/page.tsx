@@ -40,6 +40,7 @@ export default async function AddPage({ searchParams }: PageProps<"/dashboard/ad
           accounts={accounts}
           today={today}
           kind={initialKind}
+          defaultAccount={profile.defaultAccount}
           preview={{ safe: safeToSpend({ accounts, bills, goals, profile }, today).total, taxRate: profile.taxRate }}
         />
       </Panel>

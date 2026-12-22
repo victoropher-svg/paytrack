@@ -100,6 +100,12 @@ export const FlagIcon = (props: IconProps) => (
     <path d="M4 21V4h12l-2 4 2 4H4" />
   </Icon>
 );
+export const UserIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Icon>
+);
 export const SettingsIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />

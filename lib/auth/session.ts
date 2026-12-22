@@ -21,7 +21,7 @@ export function assertSessionsWork() {
   throw new AuthError("Accounts aren't switched on for this site yet.");
 }
 
-export async function startSession({ uid, name, email, refreshToken }: Login) {
+export async function startSession({ uid, name, email, refreshToken }: Omit<Login, "idToken">) {
   const key = cookieKey();
   if (!key) return assertSessionsWork();
   const token = await new EncryptJWT({ name, email, refreshToken })

@@ -30,6 +30,7 @@ const withDefaults = (saved: Partial<Profile> | null): Profile => ({
   taxRate: saved?.taxRate ?? 0,
   taxHeld: saved?.taxHeld ?? 0,
   nextIncome: saved?.nextIncome ?? null,
+  defaultAccount: saved?.defaultAccount ?? null,
 });
 
 export const getProfile = async (db: Db) => withDefaults(await getOne<Partial<Profile>>(db, ""));

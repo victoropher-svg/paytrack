@@ -24,7 +24,8 @@ export async function submit(form: FormData, run: (db: Db) => Promise<FormState 
     return (await run(db)) ?? {};
   } catch (error) {
     const values = formValues(form);
-    delete values.password;
+    // No password is ever sent back to the page.
+    for (const name of Object.keys(values)) if (/password/i.test(name)) delete values[name];
     if (error instanceof InvalidForm) return { errors: error.errors, values };
     if (error instanceof AuthError) return { message: error.message, values };
     if (error instanceof DbError) {

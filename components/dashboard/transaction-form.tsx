@@ -30,6 +30,8 @@ type TransactionFormProps = {
   accounts: Account[];
   today: string;
   kind: TransactionKind;
+  /** Ignored if it has since been deleted. */
+  defaultAccount?: string | null;
   /** The transaction being corrected, if this isn't a new one. */
   old?: Transaction;
   /** For the running preview. Left out when correcting. */
@@ -40,7 +42,8 @@ type TransactionFormProps = {
  * All three kinds are on the page and CSS shows one, so changing your mind keeps
  * what you typed, and the form works without JavaScript.
  */
-export function TransactionForm({ id, accounts, today, kind, old, preview }: TransactionFormProps) {
+export function TransactionForm({ id, accounts, today, kind, defaultAccount, old, preview }: TransactionFormProps) {
+  const first = accounts.find((account) => account.id === defaultAccount) ?? accounts[0];
   const accountOptions = accounts.map(({ id, name, currency, balance }) => ({
     value: id,
     label: `${name} · ${amountIn(currency, balance)}`,
@@ -84,13 +87,13 @@ export function TransactionForm({ id, accounts, today, kind, old, preview }: Tra
       </div>
 
       <div className="grid gap-5 min-[601px]:grid-cols-2">
-        <SelectField name="account" label="Account" options={accountOptions} defaultValue={old?.account} />
+        <SelectField name="account" label="Account" options={accountOptions} defaultValue={old?.account ?? first?.id} />
         <div className="hidden group-has-[[value=transfer]:checked]/form:block">
           <SelectField
             name="toAccount"
             label="To"
             options={accountOptions}
-            defaultValue={old?.toAccount ?? accounts[1]?.id}
+            defaultValue={old?.toAccount ?? accounts.find((account) => account !== first)?.id}
           />
         </div>
         <div className="hidden group-has-[[data-foreign]:checked]/form:group-has-[[value=transfer]:checked]/form:block">

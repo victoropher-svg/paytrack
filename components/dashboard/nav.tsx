@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CardIcon, FlagIcon, GridIcon, PlusIcon, SettingsIcon, TargetIcon } from "@/components/ui/icons";
+import { CardIcon, FlagIcon, GridIcon, PlusIcon, SettingsIcon, TargetIcon, UserIcon } from "@/components/ui/icons";
 
 const home = { label: "Overview", href: "/dashboard", Icon: GridIcon };
 const accounts = { label: "Accounts", href: "/dashboard/accounts", Icon: CardIcon };
 const plan = { label: "Plan", href: "/dashboard/plan", Icon: TargetIcon };
 const goals = { label: "Goals", href: "/dashboard/goals", Icon: FlagIcon };
 const settings = { label: "Settings", href: "/dashboard/settings", Icon: SettingsIcon };
+const profile = { label: "Profile", href: "/dashboard/profile", Icon: UserIcon };
 
 const useCurrent = () => {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function SideNav() {
         Add transaction
       </Link>
       <ul className="grid gap-0.5">
-        {[home, accounts, plan, goals, settings].map(({ label, href, Icon }) => (
+        {[home, accounts, plan, goals, profile, settings].map(({ label, href, Icon }) => (
           <li key={href}>
             <Link
               href={href}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You're offline · PayTrack</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        padding: 24px;
+        text-align: center;
+        background: light-dark(#eceff5, #0d1222);
+        color: light-dark(#0a0f1f, #f3f5fa);
+      }
+      h1 {
+        margin: 24px 0 0;
+        font-size: 34px;
+        letter-spacing: -0.04em;
+      }
+      p {
+        max-width: 340px;
+        line-height: 1.55;
+      }
+      a {
+        margin-top: 12px;
+        padding: 15px 28px;
+        border-radius: 99px;
+        background: #2f54eb;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 22A20 20 0 0 1 22 2v7A13 13 0 0 0 9 22Z" fill="#3d6bff" />
+      <circle cx="17.5" cy="17.5" r="4" fill="currentColor" />
+    </svg>
+    <h1>You're offline</h1>
+    <p>PayTrack needs a connection, so it never shows you an old balance. Nothing you've saved is lost.</p>
+    <!-- An empty address reloads whichever page was asked for. -->
+    <a href="">Try again</a>
+  </body>
+</html>

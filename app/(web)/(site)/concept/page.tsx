@@ -32,8 +32,8 @@ export default function ConceptPage() {
         Authentication. They&apos;re used to log you in and nothing else. What you add to the dashboard is stored in
         Google&apos;s Cloud Firestore, where the database&apos;s rules let only your login read it. Whoever runs the
         project can technically see it too, so don&apos;t put anything secret in a note. One cookie keeps you logged in
-        for seven days. Settings has buttons to download your transactions, clear them, or delete your account and
-        everything in it.
+        for seven days. You can change your name and password in Profile. Settings has buttons to download your
+        transactions, clear them, or delete your account and everything in it.
       </p>
       <h2 className="mt-14 text-2xl font-bold tracking-[-0.03em]">What it&apos;s made with</h2>
       <dl className="mt-5 border-t border-line">

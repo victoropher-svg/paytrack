@@ -60,4 +60,4 @@ export type Budget = { id: string; limit: number };
 /** The ID is the month, "2026-12". Kept up to date with every transaction. */
 export type Month = { id: string; income: number; spending: number; categories: Record<string, number> };
 
-export type Profile = { taxRate: number; taxHeld: number; nextIncome: string | null };
+export type Profile = { taxRate: number; taxHeld: number; nextIncome: string | null; defaultAccount: string | null };

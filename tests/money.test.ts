@@ -64,7 +64,7 @@ describe("dates", () => {
 describe("safe to spend", () => {
   const accounts: Account[] = [{ id: "gt", name: "GT", balance: 310_000_00, currency: "NGN", rate: null }];
   const goals: Goal[] = [{ id: "g", name: "Rent", target: 1, saved: 15_500_00, due: null }];
-  const profile: Profile = { taxRate: 10, taxHeld: 32_000_00, nextIncome: "2026-12-22" };
+  const profile: Profile = { taxRate: 10, taxHeld: 32_000_00, nextIncome: "2026-12-22", defaultAccount: null };
 
   it("matches the sum the website shows", () => {
     const safe = safeToSpend(
@@ -182,7 +182,7 @@ describe("foreign accounts", () => {
       { id: "gt", name: "GT", balance: 1_000_00, currency: "NGN", rate: null },
       { id: "grey", name: "Grey", balance: 10_33, currency: "USD", rate: 1_535_50 },
     ];
-    const profile: Profile = { taxRate: 0, taxHeld: 0, nextIncome: null };
+    const profile: Profile = { taxRate: 0, taxHeld: 0, nextIncome: null, defaultAccount: null };
     // $10.33 × ₦1,535.50 = ₦15,861.715, to the nearest kobo.
     expect(safeToSpend({ accounts, profile, bills: [], goals: [] }, "2026-12-22").cash).toBe(1_000_00 + 15_861_72);
   });

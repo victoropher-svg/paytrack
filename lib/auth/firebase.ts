@@ -81,6 +81,13 @@ export async function checkPassword(email: string, password: string) {
   return toLogin(await call<AccountResponse>("signInWithPassword", { email, password, returnSecureToken: true }));
 }
 
+export const renameAccount = (idToken: string, name: string) => call("update", { idToken, displayName: name });
+
+/** Ends every login made with the old password, and returns a new one. */
+export async function replacePassword(idToken: string, password: string) {
+  return toLogin(await call<AccountResponse>("update", { idToken, password, returnSecureToken: true }));
+}
+
 export async function sendPasswordReset(email: string) {
   try {
     await call("sendOobCode", { requestType: "PASSWORD_RESET", email });

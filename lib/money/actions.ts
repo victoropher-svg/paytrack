@@ -343,6 +343,18 @@ export async function saveSettings(_previous: FormState, form: FormData) {
   });
 }
 
+export async function saveDefaultAccount(_previous: FormState, form: FormData) {
+  return submit(form, async (db) => {
+    const read = readForm(form);
+    const ids = (await getAccounts(db)).map((account) => account.id);
+    const defaultAccount = read.oneOf("defaultAccount", ids, "Choose an account.");
+    read.check();
+    await store.commit(db, [store.upsert(db, "", { defaultAccount })]);
+    refresh();
+    return { saved: "Account saved." };
+  });
+}
+
 export async function loadSample(_previous: FormState, form: FormData) {
   return submit(form, async (db) => {
     if ((await getAccounts(db)).length) return { message: "You already have accounts here." };

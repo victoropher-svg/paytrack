@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { installScript } from "@/lib/install-script";
 import { siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "PayTrack", template: "%s · PayTrack" },
   description: "A concept money tracker that shows one honest number: what's safe to spend.",
+  appleWebApp: { title: "PayTrack", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -26,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The theme script sets data-theme before React hydrates.
     <html lang="en" className={`${instrument.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeScript};${installScript}` }} />
       </head>
       <body>{children}</body>
     </html>

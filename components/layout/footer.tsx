@@ -1,5 +1,6 @@
 import { TransitionLink } from "@/components/transitions/transition-link";
 import { Mark } from "@/components/ui/logo";
+import { InstallButton } from "./install-button";
 
 const columns = [
   {
@@ -39,6 +40,7 @@ export function Footer() {
         <p className="mt-4 text-[15px] leading-[1.55] text-mute">
           Made in Lagos for people whose money comes in many shapes and currencies.
         </p>
+        <InstallButton className="press mt-5 h-11 rounded-full border border-line px-5 text-[15px] font-semibold" />
       </div>
 
       <nav aria-label="Footer" className="flex flex-wrap gap-x-16 gap-y-8 text-[15px]">
