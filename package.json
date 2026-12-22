@@ -13,7 +13,6 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@portabletext/react": "^8.0.2",
     "@sanity/vision": "^7.1.0",
     "framer-motion": "^15.0.3",

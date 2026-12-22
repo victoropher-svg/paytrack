@@ -65,6 +65,8 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 **The 3D is an upgrade, not a requirement.** Everyone gets a still image of the object first. Three.js downloads only when the object is near the screen, and only if the visitor hasn't asked for less motion or less data and has a working GPU. It draws a frame only when something moved, so it costs nothing at rest.
 
+**GSAP waits for the visitor.** Setting up the pinned story took about 170 ms of a slow phone's page load, for a section nobody could see yet. It now starts on the first touch, scroll or key press. CSS reserves the scroll distance up front, so the page is the same height before and after.
+
 **The page transition is a cover, not an exit animation.** Animating the old page out of the App Router means reaching into Next's private context. It also puts a transform around the page, which breaks ScrollTrigger's pinning. A curtain that covers, navigates and lifts has neither problem.
 
 **Tagged revalidation instead of Cache Components.** With Cache Components, Next sends the page shell before it knows whether a slug exists, so unknown pages answered 200. Content is tagged by type and refreshed by the webhook, or after 60 seconds without it, and missing pages answer 404.
@@ -77,17 +79,14 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 ## Measured
 
-Lighthouse against a local production build, with bundled content, December 2026:
+Lighthouse, mobile, against a local production build with bundled content, December 2026:
 
-|               | Performance | Accessibility | Best practices | SEO |
-| ------------- | ----------- | ------------- | -------------- | --- |
-| Home, mobile  | 87–98       | 100           | 100            | 100 |
-| Home, desktop | 100         | 100           | 100            | 100 |
-| Blog, mobile  | 99          | 100           | 100            | 100 |
+|      | Performance | Accessibility | Best practices | SEO |
+| ---- | ----------- | ------------- | -------------- | --- |
+| Home | 99–100      | 100           | 100            | 100 |
+| Blog | 100         | 100           | 100            | 100 |
 
-The mobile home score moves with the machine's load. The first run after a build is the slowest, because the server is still resizing images; most later runs land at 93 or above.
-
-Lighthouse never scrolls, so these scores include the still image and not Three.js.
+Lighthouse never touches or scrolls the page, so these scores leave out GSAP and Three.js, which both wait for the visitor. Live scores depend on the host and on where the test runs from.
 
 ## Deploy
 

@@ -1,3 +1,12 @@
+/* One screen for the pinned stage, plus the distance it stays pinned: 70% of a
+   screen per beat. Reserved up front so the page is the same height before and
+   after GSAP arrives. Same conditions as CAN_PIN in story-timeline.ts. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .story {
+    min-height: calc(100svh + var(--beats) * 70svh);
+  }
+}
+
 /* Default: a plain, readable section. This is what no-script visitors, reduced
    motion and very short screens get. `data-live` is added by the timeline. */
 .stage {

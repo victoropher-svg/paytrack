@@ -1,21 +1,11 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { ScrollStorySection } from "@/lib/content/types";
 import { naira } from "@/lib/format";
+import { jumpFinished } from "@/lib/section-jump";
 import { runningBalances } from "@/lib/story";
 import styles from "./scroll-story.module.css";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-/** Reduced motion and very short screens keep the static layout. */
-const CAN_PIN = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
-
-/** Scroll distance per beat, as a share of the screen height. */
-const SCROLL_PER_BEAT = 0.7;
 
 export function ScrollStory(story: ScrollStorySection) {
   const root = useRef<HTMLElement>(null);
@@ -28,86 +18,44 @@ export function ScrollStory(story: ScrollStorySection) {
     { key: "closing", heading: story.closingHeading, body: story.closingBody },
   ];
 
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
+  // GSAP takes real time to set up, so it stays out of the page load. The first
+  // touch, scroll or key press starts it, well before anyone reaches the story.
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    const listeners = new AbortController();
+    let stop: (() => void) | undefined;
+    let isUnmounted = false;
 
-      media.add(CAN_PIN, () => {
-        const select = gsap.utils.selector(root);
-        const [stage] = select<HTMLElement>("[data-stage]");
-        const [amount] = select<HTMLElement>("[data-amount]");
-        const beatElements = select<HTMLElement>("[data-beat]");
-        // The rules between rows stay put; only what's written on them moves.
-        const rows = select<HTMLElement>("[data-row]").map((row) => [...row.children]);
-        const slices = select<HTMLElement>("[data-slice]");
-        const dots = select<HTMLElement>("[data-dot]");
-        const captions = select<HTMLElement>("[data-caption]");
+    const start = async () => {
+      listeners.abort();
+      const { startStory } = await import("./story-timeline");
+      await jumpFinished();
+      if (!isUnmounted) stop = startStory(section, balances);
+    };
 
-        stage.dataset.live = "";
+    for (const event of ["pointerdown", "wheel", "keydown", "scroll"]) {
+      window.addEventListener(event, start, { passive: true, signal: listeners.signal });
+    }
+    // Already scrolled: a link straight to a section, or the back button.
+    if (window.scrollY > 0) void start();
 
-        const counter = { value: balances[0] };
-        const showCounter = () => {
-          amount.textContent = naira(counter.value);
-        };
-        showCounter();
-
-        gsap.set(beatElements.slice(1), { autoAlpha: 0, y: 48 });
-        gsap.set(rows.flat(), { autoAlpha: 0, x: 32 });
-        gsap.set(captions[1], { autoAlpha: 0 });
-        gsap.set(dots.slice(1), { scaleX: 0 });
-
-        const timeline = gsap.timeline({
-          defaults: { ease: "power2.out", duration: 0.45 },
-          scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: () => `+=${window.innerHeight * SCROLL_PER_BEAT * beatElements.length}`,
-            pin: true,
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        // Each beat owns one unit of timeline: swap the copy, then move the money.
-        for (let beat = 1; beat < beatElements.length; beat++) {
-          const at = beat - 0.35;
-          timeline
-            .to(beatElements[beat - 1], { autoAlpha: 0, y: -48, duration: 0.25, ease: "power2.in" }, at)
-            .to(beatElements[beat], { autoAlpha: 1, y: 0 }, at + 0.2)
-            .to(dots[beat], { scaleX: 1, ease: "none" }, at + 0.1);
-
-          const deduction = beat - 1;
-          if (deduction < rows.length) {
-            timeline
-              .to(rows[deduction], { autoAlpha: 1, x: 0 }, at + 0.2)
-              .to(slices[deduction], { scaleY: 0, autoAlpha: 0 }, at + 0.25)
-              .to(counter, { value: balances[beat], ease: "none", onUpdate: showCounter }, at + 0.25);
-          } else {
-            timeline
-              .to(captions[0], { autoAlpha: 0, duration: 0.2 }, at + 0.1)
-              .to(captions[1], { autoAlpha: 1, duration: 0.2 }, at + 0.3)
-              .fromTo(amount, { scale: 1 }, { scale: 1.12, transformOrigin: "left center" }, at + 0.3);
-          }
-        }
-        // Hold on the answer before letting the page go.
-        timeline.to({}, { duration: 0.5 });
-
-        // The pin adds height, so a link straight to a later section would land short.
-        const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
-        if (target) requestAnimationFrame(() => target.scrollIntoView());
-
-        return () => {
-          delete stage.dataset.live;
-          amount.textContent = naira(finalBalance);
-        };
-      });
-    },
-    { scope: root, dependencies: [balances], revertOnUpdate: true },
-  );
+    return () => {
+      isUnmounted = true;
+      listeners.abort();
+      stop?.();
+    };
+  }, [balances]);
 
   return (
     // GSAP moves the stage into a spacer, so React must only ever remove this outer element.
-    <section ref={root} id={story.anchor ?? undefined} aria-label={story.closingHeading} className="mt-6">
+    <section
+      ref={root}
+      id={story.anchor ?? undefined}
+      aria-label={story.closingHeading}
+      className={`${styles.story} mt-6`}
+      style={{ "--beats": beats.length } as CSSProperties}
+    >
       <div data-stage className={styles.stage}>
         <div className="wrap">
           <div className={styles.panel}>

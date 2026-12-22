@@ -37,7 +37,8 @@ export function Hero(hero: HeroSection) {
           <div className="relative min-w-0">
             {hero.image && (
               <Photo
-                image={hero.image}
+                // A cut-out: the blurred preview would show as a smudged box behind her.
+                image={{ ...hero.image, blur: null }}
                 className={styles.photo}
                 sizes="(max-width: 600px) 330px, 545px"
                 preload

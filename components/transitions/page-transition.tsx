@@ -1,6 +1,6 @@
 "use client";
 
-import { LazyMotion, domAnimation, useReducedMotion } from "framer-motion";
+import { LazyMotion, useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
 import { useRouter } from "next/navigation";
 import {
@@ -34,6 +34,8 @@ export function useTransitionNavigate() {
   if (!navigate) throw new Error("useTransitionNavigate must be used inside <PageTransition>");
   return navigate;
 }
+
+const loadFeatures = () => import("./motion-features").then((module) => module.default);
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 
@@ -88,7 +90,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <NavigateContext value={value}>
       {children}
-      <LazyMotion features={domAnimation} strict>
+      <LazyMotion features={loadFeatures} strict>
         <m.div
           aria-hidden="true"
           data-transition={phase}

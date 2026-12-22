@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
+import { jumpToSection } from "@/lib/section-jump";
 import { useTransitionNavigate } from "./page-transition";
 
 type TransitionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & { href: string };
@@ -25,7 +26,8 @@ export function TransitionLink({ href, ...props }: TransitionLinkProps) {
           const target = hash ? document.getElementById(hash) : null;
           if (!target) return;
           event.preventDefault();
-          scrollToSection(target, `#${hash}`);
+          window.history.pushState(null, "", `#${hash}`);
+          jumpToSection(target);
           return;
         }
 
@@ -34,14 +36,4 @@ export function TransitionLink({ href, ...props }: TransitionLinkProps) {
       {...props}
     />
   );
-}
-
-function scrollToSection(target: HTMLElement, hash: string) {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.history.pushState(null, "", hash);
-  target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-  // Move the keyboard too, or the next Tab would start back at the link.
-  target.setAttribute("tabindex", "-1");
-  target.style.outline = "none";
-  target.focus({ preventScroll: true });
 }
