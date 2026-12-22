@@ -18,10 +18,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </TransitionLink>
           <ThemeToggle className="border-line bg-card" />
         </header>
-        <main className="mx-auto my-auto w-full max-w-[420px] py-12">
+        <main className="mx-auto my-auto w-full max-w-[420px] py-12 short:py-4">
           <TransitionLink
             href="/"
-            className="group mb-8 inline-flex h-11 items-center gap-2 text-[15px] font-semibold text-ink-2 transition-colors hover:text-ink"
+            className="group mb-8 inline-flex short:mb-2 h-11 items-center gap-2 text-[15px] font-semibold text-ink-2 transition-colors hover:text-ink"
           >
             <span className="rotate-180 transition-transform group-hover:-translate-x-1">
               <ArrowIcon size={16} />

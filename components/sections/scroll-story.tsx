@@ -90,7 +90,7 @@ function Receipt({ story, finalBalance }: { story: ScrollStorySection; finalBala
   const share = (amount: number) => `${(amount / story.openingAmount) * 100}%`;
 
   return (
-    <div className="floating mx-auto flex w-full max-w-[500px] gap-4 rounded-[26px] p-4.5 min-[601px]:p-6.5">
+    <div className="floating mx-auto flex w-full max-w-[500px] gap-4 max-[339px]:gap-3 rounded-[26px] p-4.5 max-[339px]:p-3.5 min-[601px]:p-6.5">
       {/* The balance as a stack: every deduction takes its slice off the top. */}
       <div aria-hidden="true" className="flex w-8 flex-none flex-col gap-1 min-[601px]:mr-1 min-[601px]:w-14">
         {story.deductions.map(({ _key, amount }) => (
@@ -107,7 +107,7 @@ function Receipt({ story, finalBalance }: { story: ScrollStorySection; finalBala
       <div className="min-w-0 flex-1">
         <p
           data-amount
-          className="brand-text w-fit text-[clamp(34px,4vw,52px)] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums"
+          className="brand-text w-fit text-[clamp(34px,4vw,52px)] max-[339px]:text-[28px] leading-none font-bold tracking-[-0.05em] whitespace-nowrap tabular-nums"
         >
           {naira(finalBalance)}
         </p>
@@ -132,7 +132,10 @@ function Receipt({ story, finalBalance }: { story: ScrollStorySection; finalBala
 
 function ReceiptRow({ label, amount, animated }: { label: string; amount: number; animated?: boolean }) {
   return (
-    <div data-row={animated ? "" : undefined} className="flex justify-between gap-3 border-t border-line py-2.5">
+    <div
+      data-row={animated ? "" : undefined}
+      className="flex flex-wrap justify-between gap-x-3 border-t border-line py-2.5"
+    >
       <dt className="text-ink-2">{label}</dt>
       <dd className="font-semibold whitespace-nowrap tabular-nums">{naira(amount)}</dd>
     </div>

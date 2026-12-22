@@ -1,6 +1,6 @@
 // Shows a plain "you're offline" page instead of the browser's error.
 // Nothing else is stored: an old balance would look like a current one.
-const CACHE = "paytrack-offline-1";
+const CACHE = "paytrack-offline-2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {

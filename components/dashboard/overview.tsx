@@ -7,7 +7,7 @@ import { duePayments, type safeToSpend } from "@/lib/money/safe-to-spend";
 import type { Bill, Budget, Month } from "@/lib/money/types";
 import { Meter, Panel } from "./panel";
 
-const linkClass = "text-sm font-semibold text-brand hover:underline";
+const linkClass = "-my-2 inline-block py-2 text-sm font-semibold text-brand hover:underline";
 
 export function Greeting({ greeting, name, children }: { greeting: string; name: string; children: React.ReactNode }) {
   return (
@@ -145,10 +145,10 @@ export function BillDate({ due, today }: { due: string; today: string }) {
   const isSoon = daysBetween(today, due) <= 3;
   return (
     <span
-      className={`grid size-12 flex-none place-content-center rounded-2xl text-center leading-none ${isSoon ? "bg-warn/14 text-warn" : "bg-ink/6"}`}
+      className={`grid size-12 flex-none max-[339px]:hidden place-content-center rounded-2xl text-center leading-none ${isSoon ? "bg-warn/14 text-warn" : "bg-ink/6"}`}
     >
       <span className="text-[17px] font-bold">{day}</span>
-      <span className="mt-0.5 text-[10px] font-semibold uppercase">{month}</span>
+      <span className="mt-0.5 text-[11px] font-semibold uppercase">{month}</span>
     </span>
   );
 }
@@ -187,7 +187,7 @@ export function Upcoming({
             <li key={id} className="flex items-center gap-3 py-2.5">
               <BillDate due={due} today={today} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium">{name}</span>
+                <span className="block text-[15px] font-medium wrap-anywhere">{name}</span>
                 <BillNote due={due} today={today} />
               </span>
               <span className="text-[15px] font-semibold tabular-nums">{money(amount)}</span>

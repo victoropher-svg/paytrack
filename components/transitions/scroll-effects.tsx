@@ -31,7 +31,8 @@ function startReveals() {
         observer.unobserve(element);
       }
     },
-    { rootMargin: "0px 0px -8% 0px" },
+    // Everything above the screen counts as reached, so a fast flick or a jump can't skip anything.
+    { rootMargin: "1000000px 0px -8% 0px" },
   );
   elements.forEach((element) => observer.observe(element));
   return () => {

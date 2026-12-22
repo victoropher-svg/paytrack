@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+/* A phone held sideways: fixed bars get slimmer, so they don't eat what little height there is. */
+@custom-variant short (@media (max-height: 480px) and (max-width: 1000px));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Theme values, taken one for one from the design's light and dark artboards. */
@@ -7,6 +9,9 @@
   color-scheme: light;
   /* The top of the screen that the fixed navbar covers. */
   --nav-space: 88px;
+  @media (max-height: 480px) and (max-width: 1000px) {
+    --nav-space: 66px;
+  }
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --page: #ffffff;
   --surface: #f5f7fb;
@@ -110,6 +115,12 @@
     scroll-margin-top: calc(var(--nav-space) + 8px);
   }
 
+  /* An iPhone sizes these by their content, which can push them out of the form. */
+  input[type="date"] {
+    appearance: none;
+    min-width: 0;
+  }
+
   :target {
     scroll-margin-top: 24px;
   }
@@ -193,6 +204,17 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: rise-in 0.8s var(--ease-settle) var(--enter-delay, 0s) backwards;
   }
+}
+
+/* Browsers draw dropdowns very differently, Safari most of all. */
+@utility select-arrow {
+  appearance: none;
+  padding-right: 44px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a839a' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-size: 18px;
+  background-repeat: no-repeat;
 }
 
 /* Bars and lines that fill in. Inside a [data-reveal] they wait for it. */

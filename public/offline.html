@@ -17,8 +17,8 @@
         justify-items: center;
         padding: 24px;
         text-align: center;
-        background: light-dark(#eceff5, #0d1222);
-        color: light-dark(#0a0f1f, #f3f5fa);
+        background: #eceff5;
+        color: #0a0f1f;
       }
       h1 {
         margin: 24px 0 0;
@@ -37,6 +37,12 @@
         color: #fff;
         font-weight: 600;
         text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0d1222;
+          color: #f3f5fa;
+        }
       }
     </style>
   </head>

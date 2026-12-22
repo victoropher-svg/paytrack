@@ -52,7 +52,10 @@ export default async function OverviewPage() {
           id="activity"
           title="Recent activity"
           aside={
-            <Link href="/dashboard/accounts#activity" className="text-sm font-semibold text-brand hover:underline">
+            <Link
+              href="/dashboard/accounts#activity"
+              className="-my-2 inline-block py-2 text-sm font-semibold text-brand hover:underline"
+            >
               See all
             </Link>
           }

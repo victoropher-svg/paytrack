@@ -19,6 +19,8 @@
 
 .panel {
   display: grid;
+  /* Lets the receipt shrink on the narrowest phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px 56px;
   align-items: center;
   border-radius: 32px;

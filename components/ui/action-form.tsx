@@ -79,7 +79,7 @@ export function SelectField({
         defaultValue={value}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-note` : undefined}
-        className={`${controlClass} mt-2`}
+        className={`${controlClass} select-arrow mt-2`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value} data-foreign={option.isForeign || undefined}>

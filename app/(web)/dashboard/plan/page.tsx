@@ -70,7 +70,7 @@ export default async function PlanPage() {
                     <span className="flex items-center gap-3">
                       <BillDate due={bill.due} today={today} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium">{bill.name}</span>
+                        <span className="block text-[15px] font-medium wrap-anywhere">{bill.name}</span>
                         <BillNote due={bill.due} today={today} />
                       </span>
                       <span className="text-[15px] font-semibold tabular-nums">{money(bill.amount)}</span>

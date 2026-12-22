@@ -7,10 +7,10 @@ const invoices = [
 export function InvoicesVisual() {
   return (
     <div className="flex flex-col gap-2.5">
-      <ul className="rounded-[22px] border border-line bg-card px-5 py-1.5 text-[15px]">
+      <ul className="rounded-[22px] border border-line bg-card px-5 py-1.5 text-[15px] max-[339px]:px-3.5">
         {invoices.map(({ client, status, dot, amount }) => (
           <li key={client} className="flex items-center gap-3 border-b border-line py-3.5 last:border-0">
-            <span className="flex-1 font-semibold">{client}</span>
+            <span className="min-w-0 flex-1 font-semibold">{client}</span>
             <span className="flex items-center gap-1.5 text-[13px] whitespace-nowrap text-mute">
               <span className="size-2 rounded-full" style={{ background: dot }} />
               {status}

@@ -53,7 +53,7 @@ export function BottomNav() {
       key={href}
       href={href}
       aria-current={current(href)}
-      className="grid min-w-14 justify-items-center gap-0.5 py-1 text-[11px] font-medium text-mute aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+      className="grid min-w-0 flex-1 justify-items-center gap-0.5 py-1 text-[11px] max-[299px]:text-[10px] short:[&_svg]:size-5 font-medium text-mute aria-[current=page]:font-semibold aria-[current=page]:text-ink"
     >
       <Icon size={22} />
       {label}
@@ -62,13 +62,13 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Dashboard"
-      className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 mx-auto flex h-[70px] max-w-[460px] items-center justify-around rounded-full border border-line bg-card px-1.5 shadow-[0_16px_40px_-16px_rgb(10_24_80/0.5)] min-[1001px]:hidden"
+      className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] short:bottom-1.5 short:h-13 z-20 mx-auto flex h-[70px] max-w-[460px] items-center justify-around rounded-full border border-line bg-card px-1.5 shadow-[0_16px_40px_-16px_rgb(10_24_80/0.5)] min-[1001px]:hidden"
     >
       {[home, accounts].map(link)}
       <Link
         href="/dashboard/add"
         aria-label="Add transaction"
-        className="press brand-fill -mt-8 grid size-[58px] place-items-center rounded-full text-white shadow-[0_0_0_6px_var(--app)]"
+        className="press brand-fill -mt-8 grid size-[58px] flex-none max-[299px]:size-12 place-items-center short:mt-0 short:size-11 short:shadow-none rounded-full text-white shadow-[0_0_0_6px_var(--app)]"
       >
         <PlusIcon size={26} />
       </Link>

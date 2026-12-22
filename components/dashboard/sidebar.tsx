@@ -14,7 +14,7 @@ export function Sidebar({ user }: { user: FirebaseUser }) {
     <aside className="flex items-center justify-between gap-3 border-line px-4 pt-4 min-[1001px]:sticky min-[1001px]:top-0 min-[1001px]:h-dvh min-[1001px]:flex-col min-[1001px]:items-stretch min-[1001px]:justify-start min-[1001px]:gap-7 min-[1001px]:border-r min-[1001px]:bg-card min-[1001px]:py-6">
       <TransitionLink href="/" className="flex items-center gap-2.5 min-[1001px]:px-2">
         <Mark size={32} ring="#3d6bff" coin="var(--ink)" />
-        <span className="text-[22px] font-bold tracking-[-0.04em]">paytrack</span>
+        <span className="text-[22px] font-bold tracking-[-0.04em] max-[339px]:sr-only">paytrack</span>
       </TransitionLink>
 
       <SideNav />
