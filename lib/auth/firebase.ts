@@ -1,0 +1,88 @@
+import "server-only";
+import { decodeJwt } from "jose";
+
+/**
+ * Firebase Authentication over its REST API, called only from the server.
+ * The browser never downloads the Firebase SDK, and there is no service
+ * account to keep: these calls need nothing but the project's web API key.
+ */
+export type FirebaseUser = { uid: string; email: string; name: string };
+
+export class AuthError extends Error {}
+
+const emulator = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+const BASE_URL = `${emulator ? `http://${emulator}/` : "https://"}identitytoolkit.googleapis.com/v1/accounts`;
+
+const messages: Record<string, string> = {
+  EMAIL_EXISTS: "There's already an account with this email. Log in instead.",
+  INVALID_LOGIN_CREDENTIALS: "That email and password don't match an account.",
+  EMAIL_NOT_FOUND: "That email and password don't match an account.",
+  INVALID_PASSWORD: "That email and password don't match an account.",
+  USER_DISABLED: "This account has been turned off.",
+  WEAK_PASSWORD: "Choose a longer password.",
+  PASSWORD_DOES_NOT_MEET_REQUIREMENTS: "Choose a stronger password.",
+  INVALID_EMAIL: "That email address doesn't look right.",
+  TOO_MANY_ATTEMPTS_TRY_LATER: "Too many attempts. Wait a few minutes, then try again.",
+};
+const FALLBACK_MESSAGE = "We couldn't reach the sign-in service. Try again in a moment.";
+
+type AccountResponse = { localId: string; email: string; idToken: string };
+
+async function call<T>(method: string, body: object): Promise<T> {
+  const apiKey = process.env.FIREBASE_API_KEY;
+  if (!apiKey) {
+    console.error("FIREBASE_API_KEY is not set, so nobody can log in.");
+    throw new AuthError("Accounts aren't switched on for this site yet.");
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}:${method}?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new AuthError(FALLBACK_MESSAGE);
+  }
+  if (response.ok) return response.json();
+
+  const failure = await response.json().catch(() => null);
+  // Codes can carry detail after a colon: "WEAK_PASSWORD : Password should be…"
+  const code = String(failure?.error?.message ?? response.status).split(/[\s:]/)[0];
+  // A code we don't know is a setup problem, so it belongs in the logs.
+  if (!messages[code]) console.error(`Firebase Auth refused ${method}: ${code}`);
+  throw new AuthError(messages[code] ?? FALLBACK_MESSAGE, { cause: code });
+}
+
+/** The token came straight from Google over HTTPS, so its claims can be read without checking the signature. */
+function toUser({ localId, email, idToken }: AccountResponse): FirebaseUser {
+  const { name } = decodeJwt<{ name?: string }>(idToken);
+  return { uid: localId, email, name: name || email.split("@")[0] };
+}
+
+export async function createAccount(name: string, email: string, password: string) {
+  const account = await call<AccountResponse>("signUp", {
+    email,
+    password,
+    displayName: name,
+    returnSecureToken: true,
+  });
+  return toUser(account);
+}
+
+export async function checkPassword(email: string, password: string) {
+  return toUser(await call<AccountResponse>("signInWithPassword", { email, password, returnSecureToken: true }));
+}
+
+export async function sendPasswordReset(email: string) {
+  try {
+    await call("sendOobCode", { requestType: "PASSWORD_RESET", email });
+  } catch (error) {
+    // Saying "no such account" would let anyone test which emails are registered.
+    if (error instanceof AuthError && error.cause === "EMAIL_NOT_FOUND") return;
+    throw error;
+  }
+}

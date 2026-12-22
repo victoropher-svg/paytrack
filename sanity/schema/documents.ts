@@ -3,7 +3,7 @@ import { requiredString } from "./fields";
 import { sectionTypes } from "./sections";
 
 /** Paths the app itself owns. A landing page here would never be reachable. */
-const RESERVED_SLUGS = ["api", "blog", "concept", "studio"];
+const RESERVED_SLUGS = ["api", "blog", "concept", "dashboard", "forgot-password", "login", "signup", "studio"];
 
 export const landingPage = defineType({
   name: "landingPage",

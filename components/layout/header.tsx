@@ -30,13 +30,13 @@ export function Header() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <TransitionLink
-              href="/concept"
+              href="/login"
               className="press hidden h-11 items-center rounded-xl border border-white/40 px-5 text-[15px] font-semibold min-[1001px]:flex"
             >
               Log in
             </TransitionLink>
             <TransitionLink
-              href="/concept"
+              href="/signup"
               className="press hidden h-11 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-navy min-[1001px]:flex"
             >
               Get started free

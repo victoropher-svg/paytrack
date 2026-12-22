@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
 
 const readTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
-export function ThemeToggle() {
+export function ThemeToggle({ className = "border-white/30 bg-white/8 text-white" }: { className?: string }) {
   const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "light");
   const next = theme === "light" ? "dark" : "light";
 
@@ -33,7 +33,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
-      className="press grid size-11 place-items-center rounded-full border border-white/30 bg-white/8 text-white"
+      className={`press grid size-11 place-items-center rounded-full border ${className}`}
     >
       {theme === "light" ? <MoonIcon size={18} /> : <SunIcon size={18} />}
     </button>

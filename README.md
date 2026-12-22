@@ -2,23 +2,24 @@
 
 A marketing site for a money tracker that shows one honest number: what's safe to spend.
 
-**PayTrack is a concept.** The company, the figures and the people are made up, and nothing here collects data. The site says so too, on `/concept`.
+**PayTrack is a concept.** The company, the figures and the people are made up. The accounts work, but the dashboard behind them shows sample figures. The site says so too, on `/concept`.
 
 ![The PayTrack home page: a woman holding a phone that shows ₦184,500 safe to spend](docs/home.webp)
 
 ## What to look at
 
-| Part                                                         | Built with                     | Start reading at                                                                                               |
-| ------------------------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Pages, caching, metadata                                     | Next.js App Router, TypeScript | [`app/(site)`](<app/(site)>)                                                                                   |
-| A pinned story that counts ₦310,000 down to ₦184,500         | GSAP ScrollTrigger             | [`scroll-story.tsx`](components/sections/scroll-story.tsx)                                                     |
-| A brand mark you can spin, with a coin that changes currency | Three.js                       | [`brand-object.tsx`](components/brand-object/brand-object.tsx), [`scene.ts`](components/brand-object/scene.ts) |
-| The curtain between pages                                    | Framer Motion                  | [`page-transition.tsx`](components/transitions/page-transition.tsx)                                            |
-| Landing pages from reusable sections, and a blog             | Sanity                         | [`sanity/schema`](sanity/schema), [`queries.ts`](lib/content/queries.ts)                                       |
+| Part                                                         | Built with                              | Start reading at                                                                                               |
+| ------------------------------------------------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Pages, caching, metadata                                     | Next.js App Router, TypeScript          | [`app/(web)/(site)`](<app/(web)/(site)>)                                                                       |
+| A pinned story that counts ₦310,000 down to ₦184,500         | GSAP ScrollTrigger                      | [`scroll-story.tsx`](components/sections/scroll-story.tsx)                                                     |
+| A brand mark you can spin, with a coin that changes currency | Three.js                                | [`brand-object.tsx`](components/brand-object/brand-object.tsx), [`scene.ts`](components/brand-object/scene.ts) |
+| The curtain between pages                                    | Framer Motion                           | [`page-transition.tsx`](components/transitions/page-transition.tsx)                                            |
+| Landing pages from reusable sections, and a blog             | Sanity                                  | [`sanity/schema`](sanity/schema), [`queries.ts`](lib/content/queries.ts)                                       |
+| Sign-up, login and the dashboard                             | Firebase Authentication, server actions | [`lib/auth`](lib/auth), [`dashboard/page.tsx`](<app/(web)/dashboard/page.tsx>)                                 |
 
 ## Run it
 
-You need Node 22 or newer. No accounts or keys: without Sanity, the site renders the content bundled in [`lib/content/fallback`](lib/content/fallback).
+You need Node 22 or newer. No keys: without Sanity, the site renders the content bundled in [`lib/content/fallback`](lib/content/fallback).
 
 ```bash
 npm install
@@ -30,6 +31,14 @@ npm run dev
 | `npm run build`, `npm start`                    | Production build and server              |
 | `npm run lint`, `npm run typecheck`, `npm test` | The checks CI runs, along with the build |
 | `npm run seed`                                  | Copies the bundled content into Sanity   |
+
+## Switch on accounts
+
+1. In the [Firebase console](https://console.firebase.google.com), open **Authentication**, choose **Get started**, and enable **Email/Password**. The free Spark plan is enough.
+2. Copy the **Web API key** from **Project settings → General** into `FIREBASE_API_KEY`. If there isn't one, add a web app to the project first.
+3. Run `openssl rand -base64 32` and put the result in `SESSION_SECRET`.
+
+Set both in `.env.local` for local work and in the host's environment variables for the live site. To work without a Firebase project, run `npx firebase-tools emulators:start --only auth --project demo-paytrack` and set `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` with any text as the API key.
 
 ## Connect Sanity
 
@@ -62,6 +71,8 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 **Reduced motion is a layout, not a switch.** The story becomes a plain list with the finished sum beside it. There's no pin, no curtain and no 3D.
 
+**Login runs on the server.** Forms post to server actions, which call Firebase's REST API and set a signed, http-only cookie. The browser downloads no Firebase SDK, the forms work without JavaScript, and there's no service account to protect. The trade-off is that a session lasts its full seven days, even if the account is disabled in Firebase meanwhile.
+
 **Small motion stays in CSS.** Reveals use `animation-timeline: view()` and the FAQ uses `<details>`, so neither needs JavaScript. Browsers without scroll timelines show the content straight away.
 
 ## Measured
@@ -82,7 +93,7 @@ Lighthouse never scrolls, so these scores include the still image and not Three.
 
 The site needs a server for image resizing, revalidation and the webhook, so static hosting isn't enough.
 
-**Vercel:** import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. It needs no settings or environment variables until you connect Sanity. Each push to `main` then deploys. The site reads its own address from Vercel; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
+**Vercel:** import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. It needs no settings to show the site; accounts and Sanity each need the environment variables above. Each push to `main` then deploys. The site reads its own address from Vercel; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
 
 **Firebase App Hosting:** this also works, but requires the paid Blaze plan.
 

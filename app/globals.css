@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Theme values, taken one for one from the design's light and dark artboards. */
 :root {
   color-scheme: light;
@@ -9,6 +11,7 @@
   --ink-2: #3b4256;
   --mute: #5b6275;
   --line: #e4e8f0;
+  --field: #868ea3;
   --card: #ffffff;
   --brand: #1e3bb8;
   --chip: #e8eeff;
@@ -21,6 +24,9 @@
   --hero-bar: linear-gradient(160deg, #0b1e73 0%, #1f45d6 48%, #4e86ff 100%);
   --brand-text: linear-gradient(90deg, #1e3bb8, #4a7bff);
   --up: #15803d;
+  --down: #b91c1c;
+  --warn: #92400e;
+  --app: #f5f7fb;
 }
 
 :root[data-theme="dark"] {
@@ -31,6 +37,7 @@
   --ink-2: #c4c9d6;
   --mute: #98a0b5;
   --line: rgb(255 255 255 / 0.09);
+  --field: #66708f;
   --card: #111830;
   --brand: #8ea8ff;
   --chip: rgb(142 168 255 / 0.14);
@@ -44,6 +51,9 @@
   /* Lighter than the design's gradient, whose dark end fails contrast on navy. */
   --brand-text: linear-gradient(90deg, #6f92ff, #9fc0ff);
   --up: #4ade80;
+  --down: #fca5a5;
+  --warn: #fcd34d;
+  --app: #070a16;
 }
 
 @theme inline {
@@ -53,12 +63,17 @@
   --color-ink-2: var(--ink-2);
   --color-mute: var(--mute);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-card: var(--card);
   --color-brand: var(--brand);
   --color-chip: var(--chip);
   --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-app: var(--app);
   --color-royal: #2f54eb;
   --color-navy: #1e3bb8;
+  --color-bar: #3d6bff;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -127,6 +142,11 @@
 
 @utility brand-fill {
   background: linear-gradient(135deg, #1631b8, #4a7bff);
+}
+
+/* Stripes mark money that hasn't moved yet: forecasts and expected spending. */
+@utility hatch {
+  background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px);
 }
 
 @utility floating {

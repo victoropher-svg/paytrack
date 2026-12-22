@@ -41,13 +41,22 @@ export function MobileMenu() {
             </li>
           ))}
         </ul>
-        <TransitionLink
-          href="/concept"
-          onClick={close}
-          className="mt-4 grid h-13 place-items-center rounded-[14px] bg-white text-navy"
-        >
-          Get started free
-        </TransitionLink>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <TransitionLink
+            href="/login"
+            onClick={close}
+            className="grid h-13 place-items-center rounded-[14px] border border-white/40"
+          >
+            Log in
+          </TransitionLink>
+          <TransitionLink
+            href="/signup"
+            onClick={close}
+            className="grid h-13 place-items-center rounded-[14px] bg-white text-navy"
+          >
+            Get started
+          </TransitionLink>
+        </div>
       </nav>
     </div>
   );
