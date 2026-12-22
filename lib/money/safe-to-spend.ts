@@ -1,3 +1,4 @@
+import { nairaValue } from "./currency";
 import { addDays, daysBetween, nextDue } from "./dates";
 import type { Account, Bill, Goal, Profile } from "./types";
 
@@ -23,7 +24,7 @@ export function safeToSpend({ accounts, bills, goals, profile }: Money, today: s
   // With no date to plan for, look a month ahead.
   const until = hasIncomeDate ? profile.nextIncome! : addDays(today, 30);
 
-  const cash = sum(accounts.map(({ balance }) => balance));
+  const cash = sum(accounts.map(nairaValue));
   const billsDue = sum(bills.map((bill) => bill.amount * duePayments(bill, until).length));
   const tax = Math.max(0, profile.taxHeld);
   const saved = sum(goals.map((goal) => goal.saved));

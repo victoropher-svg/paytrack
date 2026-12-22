@@ -4,15 +4,15 @@ import { useState } from "react";
 import {
   ActionButton,
   ActionForm,
-  MoneyField,
   SelectField,
   TextField,
   useFieldState,
   type Option,
 } from "@/components/ui/action-form";
-import { money } from "@/lib/format";
+import { amountIn, money } from "@/lib/format";
 import { saveTransaction } from "@/lib/money/actions";
 import { expenseCategories, incomeCategories } from "@/lib/money/categories";
+import { toNaira } from "@/lib/money/currency";
 import { taxEffect } from "@/lib/money/effects";
 import { parseMoney } from "@/lib/money/form";
 import type { Account, Transaction, TransactionKind } from "@/lib/money/types";
@@ -41,7 +41,11 @@ type TransactionFormProps = {
  * what you typed, and the form works without JavaScript.
  */
 export function TransactionForm({ id, accounts, today, kind, old, preview }: TransactionFormProps) {
-  const accountOptions = accounts.map(({ id, name, balance }) => ({ value: id, label: `${name} · ${money(balance)}` }));
+  const accountOptions = accounts.map(({ id, name, currency, balance }) => ({
+    value: id,
+    label: `${name} · ${amountIn(currency, balance)}`,
+    isForeign: currency !== "NGN",
+  }));
   return (
     <ActionForm action={saveTransaction} className="group/form grid gap-5">
       <input type="hidden" name="id" value={id} />
@@ -50,8 +54,16 @@ export function TransactionForm({ id, accounts, today, kind, old, preview }: Tra
       <Kinds initial={kind} />
 
       <div>
-        <MoneyField name="amount" label="Amount" autoFocus={!old} defaultValue={old && String(old.amount / 100)} />
-        {preview && <Preview {...preview} />}
+        <TextField
+          name="amount"
+          label="Amount"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0"
+          autoFocus={!old}
+          defaultValue={old && String(old.amount / 100)}
+        />
+        {preview && <Preview {...preview} accounts={accounts} />}
       </div>
 
       <div className="hidden group-has-[[value=expense]:checked]/form:block">
@@ -80,6 +92,29 @@ export function TransactionForm({ id, accounts, today, kind, old, preview }: Tra
             options={accountOptions}
             defaultValue={old?.toAccount ?? accounts[1]?.id}
           />
+        </div>
+        <div className="hidden group-has-[[data-foreign]:checked]/form:group-has-[[value=transfer]:checked]/form:block">
+          <TextField
+            name="toAmount"
+            label="Amount that arrives"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            hint="Only needed when the two accounts use different currencies."
+            defaultValue={old?.toAmount ? String(old.toAmount / 100) : undefined}
+          />
+        </div>
+        <div className="group-has-[[value=transfer]:checked]/form:hidden">
+          <div className="hidden group-has-[[name=account]_[data-foreign]:checked]/form:block">
+            <TextField
+              name="rate"
+              label="Rate that day (₦ for one)"
+              inputMode="decimal"
+              autoComplete="off"
+              hint="Leave this empty to use the account's rate."
+              defaultValue={old?.rate ? String(old.rate / 100) : undefined}
+            />
+          </div>
         </div>
         <TextField name="date" type="date" label="Date" max={today} defaultValue={old?.date ?? today} />
       </div>
@@ -123,7 +158,7 @@ function Kinds({ initial }: { initial: TransactionKind }) {
 }
 
 /** Reads the form it sits in, so the fields above don't need to know about it. */
-function Preview({ safe, taxRate }: { safe: number; taxRate: number }) {
+function Preview({ safe, taxRate, accounts }: { safe: number; taxRate: number; accounts: Account[] }) {
   const [text, setText] = useState("");
 
   const watch = (element: HTMLParagraphElement | null) => {
@@ -137,8 +172,13 @@ function Preview({ safe, taxRate }: { safe: number; taxRate: number }) {
       if (amount <= 0) return setText("");
       if (kind === "transfer") return setText("Moves money between your accounts. Not counted as spending.");
       // The tax pot can't drop below zero, but that's too fine a point for a preview.
-      const after = safe + (kind === "income" ? amount : -amount) - taxEffect(kind, category, amount, taxRate);
-      setText(`Leaves ${money(after)} safe to spend.`);
+      const account = accounts.find(({ id }) => id === data.get("account"));
+      const rate = account?.rate ? parseMoney(String(data.get("rate"))) || account.rate : null;
+      const naira = toNaira(amount, rate);
+      // What's in the account counts at the account's rate, whatever this payment's own rate was.
+      const change = toNaira(amount, account?.rate ?? null) * (kind === "income" ? 1 : -1);
+      const after = safe + change - taxEffect(kind, category, naira, taxRate);
+      setText(`${rate ? `Worth ${money(naira)}. ` : ""}Leaves ${money(after)} safe to spend.`);
     };
     // "change" also catches the type and category; the timeout lets React finish first.
     const later = () => setTimeout(update);

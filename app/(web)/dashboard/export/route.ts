@@ -1,13 +1,11 @@
 import { requireDb } from "@/lib/db/open";
-import { list } from "@/lib/db/firestore";
 import { toCsv } from "@/lib/money/csv";
-import { getAccounts } from "@/lib/money/data";
+import { getAccounts, getAllTransactions } from "@/lib/money/data";
 import { today } from "@/lib/money/dates";
-import type { Transaction } from "@/lib/money/types";
 
 export async function GET() {
   const db = await requireDb();
-  const [transactions, accounts] = await Promise.all([list<Transaction>(db, "transactions"), getAccounts(db)]);
+  const [transactions, accounts] = await Promise.all([getAllTransactions(db), getAccounts(db)]);
   transactions.sort((a, b) => b.date.localeCompare(a.date));
   return new Response(toCsv(transactions, accounts), {
     headers: {

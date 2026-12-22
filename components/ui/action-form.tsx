@@ -51,7 +51,7 @@ export const MoneyField = (props: ComponentProps<typeof TextField>) => (
   <TextField inputMode="decimal" autoComplete="off" placeholder="0" {...props} label={`${props.label} (₦)`} />
 );
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; isForeign?: boolean };
 
 export function SelectField({
   name,
@@ -82,7 +82,7 @@ export function SelectField({
         className={`${controlClass} mt-2`}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} data-foreign={option.isForeign || undefined}>
             {option.label}
           </option>
         ))}

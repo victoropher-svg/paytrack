@@ -1,5 +1,6 @@
-import { ActionButton, ActionForm, MoneyField, TextField } from "@/components/ui/action-form";
-import { loadSample, saveAccount } from "@/lib/money/actions";
+import { ActionButton, ActionForm } from "@/components/ui/action-form";
+import { loadSample } from "@/lib/money/actions";
+import { AccountForm } from "./account-form";
 import { PageTitle, Panel } from "./panel";
 
 export function Welcome({ name }: { name: string }) {
@@ -10,11 +11,7 @@ export function Welcome({ name }: { name: string }) {
       </PageTitle>
       <div className="grid items-start gap-4 min-[1201px]:grid-cols-2">
         <Panel id="first-account" title="Add your first account">
-          <ActionForm action={saveAccount}>
-            <TextField name="name" label="Account name" placeholder="GTBank Current" maxLength={60} />
-            <MoneyField name="balance" label="Balance today" />
-            <ActionButton>Add account</ActionButton>
-          </ActionForm>
+          <AccountForm />
         </Panel>
         <Panel id="sample" title="Just looking around?">
           <p className="mb-5 text-[15px] leading-[1.55] text-ink-2">

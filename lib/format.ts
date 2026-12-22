@@ -1,9 +1,19 @@
+import { currencies } from "./money/currency";
+import type { Currency } from "./money/types";
+
 const nairaFormat = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
 
 /** 184500 → "₦184,500". Negative amounts use a true minus sign, as in the design. */
 export function naira(amount: number): string {
   const sign = amount < 0 ? "−" : "";
   return `${sign}₦${nairaFormat.format(Math.abs(Math.round(amount)))}`;
+}
+
+/** For saved amounts in any currency. Foreign ones always show cents, as banks do. */
+export function amountIn(currency: Currency, minor: number): string {
+  if (currency === "NGN") return money(minor);
+  const text = (Math.abs(minor) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 });
+  return `${minor < 0 ? "−" : ""}${currencies[currency].symbol}${text}`;
 }
 
 /** For saved amounts, which are in kobo. Shows the kobo only when there are any. */

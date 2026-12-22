@@ -6,25 +6,35 @@ export type Effects = Record<string, Record<string, number>>;
 
 type Draft = Omit<Transaction, "id">;
 
-function effectsOf({ kind, amount, date, account, toAccount, category, tax }: Draft): [string, string, number][] {
+function effectsOf({
+  kind,
+  amount,
+  naira,
+  date,
+  account,
+  toAccount,
+  toAmount,
+  category,
+  tax,
+}: Draft): [string, string, number][] {
   const month = `months/${monthOf(date)}`;
   if (kind === "transfer") {
     return [
       [`accounts/${account}`, "balance", -amount],
-      [`accounts/${toAccount}`, "balance", amount],
+      [`accounts/${toAccount}`, "balance", toAmount ?? amount],
     ];
   }
   if (kind === "income") {
     return [
       [`accounts/${account}`, "balance", amount],
-      [month, "income", amount],
+      [month, "income", naira],
       ["", "taxHeld", tax],
     ];
   }
   return [
     [`accounts/${account}`, "balance", -amount],
-    [month, "spending", amount],
-    [month, `categories.${category}`, amount],
+    [month, "spending", naira],
+    [month, `categories.${category}`, naira],
     ["", "taxHeld", tax],
   ];
 }
@@ -52,8 +62,8 @@ export function effectsOfChange({ add = [], remove = [] }: { add?: Draft[]; remo
 }
 
 /** Tax is held back from client work, and paying tax uses up what was held. */
-export function taxEffect(kind: Transaction["kind"], category: string | null, amount: number, taxRate: number) {
-  if (kind === "income" && category === "client") return Math.round((amount * taxRate) / 100);
-  if (kind === "expense" && category === "tax") return -amount;
+export function taxEffect(kind: Transaction["kind"], category: string | null, naira: number, taxRate: number) {
+  if (kind === "income" && category === "client") return Math.round((naira * taxRate) / 100);
+  if (kind === "expense" && category === "tax") return -naira;
   return 0;
 }

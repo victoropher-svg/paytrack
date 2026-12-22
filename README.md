@@ -2,7 +2,7 @@
 
 A money tracker that shows one honest number, what's safe to spend, and the marketing site for it.
 
-**PayTrack is a concept.** The company and the people on the site are made up. The app behind the login works: accounts, transactions, bills, budgets and goals, saved privately for each person. It doesn't connect to banks, and amounts are in naira only. The site says so too, on `/concept`.
+**PayTrack is a concept.** The company and the people on the site are made up. The app behind the login works: accounts, transactions, bills, budgets and goals, saved privately for each person. It doesn't connect to banks: people type in what they earn and spend, in naira, dollars, pounds or euros. The site says so too, on `/concept`.
 
 ![The PayTrack home page: a woman holding a phone that shows ₦184,500 safe to spend](docs/home.webp)
 
@@ -82,6 +82,8 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 **The database decides who can read what.** Every Firestore request carries the visitor's own Firebase token, so [`firestore.rules`](firestore.rules) guards each one. There's no admin key, so a bug in a page can't show someone else's money.
 
 **Totals change in the same write as the transaction.** Balances, monthly totals and the tax pot are stored, not added up on every visit. Adding, editing and deleting all go through [`effects.ts`](lib/money/effects.ts), in one atomic commit, so a total can't drift from the list. Amounts are whole kobo, so they never pick up rounding errors.
+
+**A foreign payment keeps its own rate.** Last month's income shouldn't change because the naira moved, so each payment stores the rate it arrived at. What's still in the account is counted at a separate rate that its owner updates. Converting is a transfer with two amounts, so the bank's real rate is always the one recorded.
 
 **Small motion stays in CSS.** Reveals use `animation-timeline: view()` and the FAQ uses `<details>`, so neither needs JavaScript. Browsers without scroll timelines show the content straight away.
 

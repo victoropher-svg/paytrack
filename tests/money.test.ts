@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { money } from "@/lib/format";
+import { amountIn, money } from "@/lib/format";
 import { toCsv } from "@/lib/money/csv";
 import { addMonths, isDate, lastMonths, nextDue } from "@/lib/money/dates";
 import { effectsOfChange, taxEffect } from "@/lib/money/effects";
@@ -24,6 +24,10 @@ const transaction = (changes: Partial<Transaction>): Transaction => ({
   date: "2026-12-15",
   account: "gt",
   toAccount: null,
+  toAmount: null,
+  currency: "NGN",
+  rate: null,
+  naira: changes.amount ?? 4_500_00,
   category: "food",
   note: "",
   tax: 0,
@@ -58,7 +62,7 @@ describe("dates", () => {
 });
 
 describe("safe to spend", () => {
-  const accounts: Account[] = [{ id: "gt", name: "GT", balance: 310_000_00 }];
+  const accounts: Account[] = [{ id: "gt", name: "GT", balance: 310_000_00, currency: "NGN", rate: null }];
   const goals: Goal[] = [{ id: "g", name: "Rent", target: 1, saved: 15_500_00, due: null }];
   const profile: Profile = { taxRate: 10, taxHeld: 32_000_00, nextIncome: "2026-12-22" };
 
@@ -129,8 +133,11 @@ it("a form reports every mistake at once", () => {
 });
 
 it("exported notes can't run as spreadsheet formulas or break the columns", () => {
-  const csv = toCsv([transaction({ note: '=HYPERLINK("x"),y' })], [{ id: "gt", name: "GT, main", balance: 0 }]);
-  expect(csv).toContain(`"GT, main",,"'=HYPERLINK(""x""),y"`);
+  const csv = toCsv(
+    [transaction({ note: '=HYPERLINK("x"),y' })],
+    [{ id: "gt", name: "GT, main", balance: 0, currency: "NGN", rate: null }],
+  );
+  expect(csv).toContain(`"GT, main",,,"'=HYPERLINK(""x""),y"`);
 });
 
 it("the sample adds up on any day of the year", () => {
@@ -139,10 +146,48 @@ it("the sample adds up on any day of the year", () => {
     const items = Object.entries(documents).filter(([path]) => path.startsWith("transactions/"));
     const months = Object.entries(documents).filter(([path]) => path.startsWith("months/"));
     const sum = (kind: string) =>
-      items.reduce((total, [, item]) => total + (item.kind === kind ? Number(item.amount) : 0), 0);
+      items.reduce((total, [, item]) => total + (item.kind === kind ? Number(item.naira) : 0), 0);
     expect(months.reduce((total, [, month]) => total + Number(month.spending), 0)).toBe(sum("expense"));
     expect(months.reduce((total, [, month]) => total + Number(month.income), 0)).toBe(sum("income"));
     expect(items.every(([, item]) => String(item.date) <= day && isDate(String(item.date)))).toBe(true);
-    expect(documents[""].taxHeld).toBe(124_000_00);
+    expect(documents[""].taxHeld).toBe(119_200_00);
   }
+});
+
+describe("foreign accounts", () => {
+  const payment = transaction({
+    ...{ kind: "income", category: "client", account: "grey", currency: "USD" },
+    ...{ amount: 600_00, rate: 1_520_00, naira: 912_000_00, tax: 91_200_00 },
+  });
+
+  it("puts dollars in the account and naira in the month", () => {
+    expect(effectsOfChange({ add: [payment] })).toEqual({
+      "accounts/grey": { balance: 600_00 },
+      "months/2026-12": { income: 912_000_00 },
+      "": { taxHeld: 91_200_00 },
+    });
+  });
+  it("converting takes one amount out and puts another in", () => {
+    const transfer = transaction({
+      ...{ kind: "transfer", category: null, account: "grey", toAccount: "gt", currency: "USD" },
+      ...{ amount: 480_00, toAmount: 729_600_00 },
+    });
+    expect(effectsOfChange({ add: [transfer] })).toEqual({
+      "accounts/grey": { balance: -480_00 },
+      "accounts/gt": { balance: 729_600_00 },
+    });
+  });
+  it("counts what's left at the account's rate today", () => {
+    const accounts: Account[] = [
+      { id: "gt", name: "GT", balance: 1_000_00, currency: "NGN", rate: null },
+      { id: "grey", name: "Grey", balance: 10_33, currency: "USD", rate: 1_535_50 },
+    ];
+    const profile: Profile = { taxRate: 0, taxHeld: 0, nextIncome: null };
+    // $10.33 × ₦1,535.50 = ₦15,861.715, to the nearest kobo.
+    expect(safeToSpend({ accounts, profile, bills: [], goals: [] }, "2026-12-22").cash).toBe(1_000_00 + 15_861_72);
+  });
+  it("shows cents, and reads any currency symbol", () => {
+    expect([amountIn("USD", 600_00), amountIn("GBP", -5)]).toEqual(["$600.00", "−£0.05"]);
+    expect(parseMoney("$1,240.50")).toBe(1_240_50);
+  });
 });

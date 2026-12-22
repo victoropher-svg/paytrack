@@ -1,11 +1,25 @@
 import "server-only";
-import { getMany, getOne, list, query, type Db } from "@/lib/db/firestore";
+import { getMany, getOne, list, query, type Db, type Saved } from "@/lib/db/firestore";
 import { lastMonths } from "./dates";
 import type { Account, Bill, Budget, Goal, Month, Profile, Transaction } from "./types";
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
-export const getAccounts = async (db: Db) => (await list<Account>(db, "accounts")).sort(byName);
+/** Accounts and transactions saved before there were currencies are all naira. */
+const asAccount = (saved: Saved<Account>): Saved<Account> => ({
+  ...saved,
+  currency: saved.currency ?? "NGN",
+  rate: saved.rate ?? null,
+});
+const asTransaction = (saved: Saved<Transaction>): Saved<Transaction> => ({
+  ...saved,
+  currency: saved.currency ?? "NGN",
+  rate: saved.rate ?? null,
+  naira: saved.naira ?? saved.amount,
+  toAmount: saved.toAmount ?? (saved.kind === "transfer" ? saved.amount : null),
+});
+
+export const getAccounts = async (db: Db) => (await list<Account>(db, "accounts")).map(asAccount).sort(byName);
 export const getGoals = async (db: Db) => (await list<Goal>(db, "goals")).sort(byName);
 export const getBudgets = (db: Db) => list<Budget>(db, "budgets");
 export const getBills = async (db: Db) =>
@@ -33,16 +47,23 @@ export async function getSummary(db: Db, today: string, monthCount: number) {
   };
 }
 
-export const getTransaction = (db: Db, id: string) => getOne<Transaction>(db, `transactions/${id}`);
+export async function getTransaction(db: Db, id: string) {
+  const saved = await getOne<Transaction>(db, `transactions/${id}`);
+  return saved && asTransaction(saved);
+}
 
-export const getRecentTransactions = (db: Db, limit: number) =>
-  query<Transaction>(db, "transactions", { newestBy: "date", limit });
+export const getAllTransactions = async (db: Db) => (await list<Transaction>(db, "transactions")).map(asTransaction);
 
-export const getMonthTransactions = (db: Db, month: string) =>
-  query<Transaction>(db, "transactions", {
+export const getRecentTransactions = async (db: Db, limit: number) =>
+  (await query<Transaction>(db, "transactions", { newestBy: "date", limit })).map(asTransaction);
+
+export async function getMonthTransactions(db: Db, month: string) {
+  const transactions = await query<Transaction>(db, "transactions", {
     where: [
       ["date", "GREATER_THAN_OR_EQUAL", `${month}-01`],
       ["date", "LESS_THAN_OR_EQUAL", `${month}-31`],
     ],
     newestBy: "date",
   });
+  return transactions.map(asTransaction);
+}

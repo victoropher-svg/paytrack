@@ -17,11 +17,11 @@ export class InvalidForm extends Error {
 }
 
 /** ₦10 billion. Anything above it is a typo. */
-const MAX_KOBO = 1_000_000_000_000;
+export const MAX_KOBO = 1_000_000_000_000;
 
 /** "₦4,500.50" → 450050, or null when it isn't an amount. */
 export function parseMoney(input: string): number | null {
-  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(input.replace(/[₦,\s]/g, "").replace("−", "-"));
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(input.replace(/[₦$£€,\s]/g, "").replace("−", "-"));
   if (!match) return null;
   const kobo = Number(match[2]) * 100 + Number((match[3] ?? "").padEnd(2, "0"));
   if (kobo > MAX_KOBO) return null;

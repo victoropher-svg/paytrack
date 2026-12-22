@@ -1,17 +1,38 @@
-/** Every amount is a whole number of kobo, so sums never pick up rounding errors. Dates are "2026-12-31". */
-export type Account = { id: string; name: string; balance: number };
+/**
+ * Every amount is a whole number of kobo, or of cents for a foreign account, so
+ * sums never pick up rounding errors. Dates are "2026-12-31".
+ */
+export type Currency = "NGN" | "USD" | "GBP" | "EUR";
+
+export type Account = {
+  id: string;
+  name: string;
+  currency: Currency;
+  /** In the account's own currency. */
+  balance: number;
+  /** Kobo for one dollar, pound or euro today. Null for naira. */
+  rate: number | null;
+};
 
 export type TransactionKind = "expense" | "income" | "transfer";
 
 export type Transaction = {
   id: string;
   kind: TransactionKind;
+  /** In the currency of `account`. */
   amount: number;
+  currency: Currency;
+  /** The rate on the day, in kobo for one unit. It never changes when the account's rate does. Null for naira and transfers. */
+  rate: number | null;
+  /** What it was worth in kobo. Monthly totals and tax use this. */
+  naira: number;
   date: string;
   /** The account the money left, or for income, the one it reached. */
   account: string;
   /** Only for transfers. */
   toAccount: string | null;
+  /** What arrived, in the other account's currency. */
+  toAmount: number | null;
   category: string | null;
   note: string;
   /** How much this added to the tax set-aside. Negative when it paid tax. */

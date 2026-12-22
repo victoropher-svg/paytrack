@@ -50,7 +50,9 @@ export default async function PlanPage() {
     getBudgets(db),
     getSummary(db, today, 1),
   ]);
-  const accountOptions = accounts.map(({ id, name, balance }) => ({ value: id, label: `${name} · ${money(balance)}` }));
+  const accountOptions = accounts
+    .filter(({ currency }) => currency === "NGN")
+    .map(({ id, name, balance }) => ({ value: id, label: `${name} · ${money(balance)}` }));
   const unbudgeted = categoryOptions.filter(({ value }) => !budgets.some(({ id }) => id === value));
 
   return (
@@ -75,7 +77,7 @@ export default async function PlanPage() {
                     </span>
                   }
                 >
-                  {accounts.length > 0 && (
+                  {accountOptions.length > 0 && (
                     <ActionForm action={payBill} className="grid gap-4 rounded-2xl bg-ink/5 p-4">
                       <input type="hidden" name="id" value={bill.id} />
                       <input type="hidden" name="due" value={bill.due} />

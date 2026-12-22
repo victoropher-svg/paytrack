@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { categoryLabel } from "@/lib/money/categories";
 import type { Account, Transaction } from "@/lib/money/types";
-import { money, shortDate } from "@/lib/format";
+import { amountIn, money, shortDate } from "@/lib/format";
 
 const amountColor = { income: "text-up", expense: "text-ink", transfer: "text-mute" };
 const sign = { income: "+", expense: "−", transfer: "" };
@@ -12,7 +12,7 @@ export function TransactionList({ transactions, accounts }: { transactions: Tran
 
   return (
     <ul>
-      {transactions.map(({ id, kind, amount, date, account, toAccount, category, note }) => {
+      {transactions.map(({ id, kind, amount, currency, rate, naira, date, account, toAccount, category, note }) => {
         const label = categoryLabel(kind, category);
         const name = note || (kind === "transfer" ? `To ${nameOf(toAccount)}` : label);
         const where = kind === "transfer" ? `${nameOf(account)} → ${nameOf(toAccount)}` : nameOf(account);
@@ -20,7 +20,7 @@ export function TransactionList({ transactions, accounts }: { transactions: Tran
           <li key={id} className="border-b border-ink/5 last:border-0">
             <Link
               href={`/dashboard/transactions/${id}`}
-              className="-mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-2 py-3 transition-colors hover:bg-ink/4 min-[701px]:grid-cols-[40px_minmax(0,2fr)_minmax(0,1.3fr)_60px_minmax(0,1fr)]"
+              className="-mx-2 grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-2 py-3 transition-colors hover:bg-ink/4 min-[701px]:grid-cols-[40px_minmax(0,2fr)_minmax(0,1.3fr)_60px_minmax(150px,1fr)]"
             >
               <span
                 aria-hidden="true"
@@ -39,7 +39,12 @@ export function TransactionList({ transactions, accounts }: { transactions: Tran
               <span className="hidden text-sm text-mute min-[701px]:block">{shortDate(date)}</span>
               <span className={`text-right text-[15px] font-semibold tabular-nums ${amountColor[kind]}`}>
                 {sign[kind]}
-                {money(amount)}
+                {amountIn(currency, amount)}
+                {rate !== null && (
+                  <span className="block text-[13px] font-normal whitespace-nowrap text-mute">
+                    {money(naira)} at {money(rate)}
+                  </span>
+                )}
               </span>
             </Link>
           </li>

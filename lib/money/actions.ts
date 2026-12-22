@@ -7,14 +7,15 @@ import { endSession, getSession } from "@/lib/auth/session";
 import * as store from "@/lib/db/firestore";
 import type { Data, Db, Write } from "@/lib/db/firestore";
 import { categoryLabel, expenseCategories, incomeCategories } from "./categories";
+import { currencyIds, toNaira } from "./currency";
 import { getAccounts, getProfile, getTransaction } from "./data";
 import { addDays, nextDue, today } from "./dates";
 import { effectsOfChange, taxEffect, type Effects } from "./effects";
-import { InvalidForm, readForm, type FormState } from "./form";
+import { InvalidForm, MAX_KOBO, readForm, type FormState } from "./form";
 import { sampleMoney } from "./sample";
 import { newId, submit } from "./submit";
 import type { Bill, Goal, Transaction } from "./types";
-import { money } from "@/lib/format";
+import { amountIn, money } from "@/lib/format";
 
 const COLLECTIONS = ["accounts", "transactions", "months", "bills", "goals", "budgets"];
 const expenseIds = Object.keys(expenseCategories);
@@ -36,23 +37,37 @@ const effectWrites = (db: Db, effects: Effects): Write[] =>
 
 const dateInPast = { min: "2000-01-01", outside: "Choose today or an earlier date." };
 
+/** Kobo for one dollar, pound or euro. The ceiling catches an amount typed in the wrong box. */
+function readRate(read: ReturnType<typeof readForm>) {
+  const rate = read.money("rate");
+  if (rate > 100_000_00) read.fail("rate", "That rate looks too high.");
+  return rate;
+}
+
 /* Accounts */
 
 export async function saveAccount(_previous: FormState, form: FormData) {
   return submit(form, async (db) => {
+    const id = form.has("id") ? readId(form) : null;
+    const old = id ? (await getAccounts(db)).find((account) => account.id === id) : null;
+    if (id && !old) return { message: "This account has already been deleted." };
+
     const read = readForm(form);
-    const data = {
-      name: read.text("name", "Give the account a name."),
-      balance: read.money("balance", { min: -Infinity }),
-    };
+    // An account keeps its currency: changing it would change what its transactions mean.
+    const currency = old?.currency ?? read.oneOf("currency", currencyIds);
+    const name = read.text("name", "Give the account a name.");
+    const balance = read.money("balance", { min: -Infinity });
+    const rate = currency === "NGN" ? null : readRate(read);
+    if (Math.abs(toNaira(balance, rate)) > MAX_KOBO) read.fail("balance", "That's too large.");
     read.check();
+
     await store.commit(db, [
-      form.has("id")
-        ? store.update(db, `accounts/${readId(form)}`, data)
-        : store.create(db, `accounts/${newId()}`, data),
+      id
+        ? store.update(db, `accounts/${id}`, { name, balance, rate })
+        : store.create(db, `accounts/${newId()}`, { name, balance, rate, currency }),
     ]);
     refresh();
-    return { saved: form.has("id") ? "Saved." : `${data.name} added.` };
+    return { saved: id ? "Saved." : `${name} added.` };
   });
 }
 
@@ -87,19 +102,39 @@ export async function saveTransaction(_previous: FormState, form: FormData) {
           ? read.oneOf("incomeCategory", incomeIds)
           : read.oneOf("expenseCategory", expenseIds);
 
-    const accounts = (await getAccounts(db)).map((account) => account.id);
-    const account = read.oneOf("account", accounts, "Choose an account.");
-    const toAccount = kind === "transfer" ? read.oneOf("toAccount", accounts, "Choose an account.") : null;
+    const accounts = await getAccounts(db);
+    const accountIds = accounts.map((account) => account.id);
+    const account = read.oneOf("account", accountIds, "Choose an account.");
+    const toAccount = kind === "transfer" ? read.oneOf("toAccount", accountIds, "Choose an account.") : null;
     if (kind === "transfer" && account === toAccount) read.fail("toAccount", "Choose a different account.");
     read.check();
 
     const old = form.has("isEdit") ? await getTransaction(db, id) : null;
     if (form.has("isEdit") && !old) return { message: "This transaction has already been deleted." };
 
-    // Correcting a note or a date shouldn't reprice the tax at today's rate.
-    const isSameMoney = old?.kind === kind && old.category === category && old.amount === amount;
-    const tax = isSameMoney ? old.tax : taxEffect(kind, category, amount, (await getProfile(db)).taxRate);
-    const data = { kind, amount, date, account, toAccount, category, note, tax };
+    const from = accounts.find((item) => item.id === account)!;
+    const to = accounts.find((item) => item.id === toAccount);
+    const { currency } = from;
+    const isForeign = currency !== "NGN";
+
+    let rate: number | null = null;
+    if (isForeign && kind !== "transfer") {
+      rate = read.raw("rate") ? readRate(read) : from.rate;
+      // The rate on screen belonged to the old currency.
+      if (old?.rate && old.currency !== currency && rate === old.rate) {
+        read.fail("rate", `Enter the rate for ${currency}.`);
+      }
+    }
+    // Two accounts in one currency can't receive a different amount than was sent.
+    const toAmount = to ? (to.currency === currency ? amount : read.money("toAmount")) : null;
+    const naira = toNaira(amount, kind === "transfer" ? from.rate : rate);
+    if (naira > MAX_KOBO) read.fail("amount", "That's too large.");
+    read.check();
+
+    // Correcting a note or a date shouldn't reprice the tax at today's percentage.
+    const isSameMoney = old?.kind === kind && old.category === category && old.naira === naira;
+    const tax = isSameMoney ? old.tax : taxEffect(kind, category, naira, (await getProfile(db)).taxRate);
+    const data = { kind, amount, currency, rate, naira, date, account, toAccount, toAmount, category, note, tax };
     const writes = effectWrites(db, effectsOfChange({ add: [data], remove: old ? [old] : [] }));
 
     if (old) {
@@ -108,7 +143,7 @@ export async function saveTransaction(_previous: FormState, form: FormData) {
       await createTransaction(db, id, data, writes);
     }
     refresh();
-    const label = `${money(amount)} · ${note || categoryLabel(kind, category)}`;
+    const label = `${amountIn(currency, amount)} · ${note || categoryLabel(kind, category)}`;
     if (form.get("then") === "another") redirect(`/dashboard/add?kind=${kind}&saved=${encodeURIComponent(label)}`);
     redirect(old ? `/dashboard/accounts?month=${date.slice(0, 7)}` : "/dashboard");
   });
@@ -179,7 +214,8 @@ export async function payBill(_previous: FormState, form: FormData) {
   return submit(form, async (db) => {
     const id = readId(form);
     const read = readForm(form);
-    const accounts = await getAccounts(db);
+    // Bills are in naira, so only a naira account can pay one directly.
+    const accounts = (await getAccounts(db)).filter(({ currency }) => currency === "NGN");
     const account = read.oneOf(
       "account",
       accounts.map((account) => account.id),
@@ -194,9 +230,13 @@ export async function payBill(_previous: FormState, form: FormData) {
     const payment: Omit<Transaction, "id"> = {
       kind: "expense",
       amount: bill.amount,
+      currency: "NGN",
+      rate: null,
+      naira: bill.amount,
       date: today(),
       account,
       toAccount: null,
+      toAmount: null,
       category: bill.category,
       note: bill.name,
       tax: taxEffect("expense", bill.category, bill.amount, 0),

@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Disclosure, PageTitle, Panel, pillClass, pillGroupClass } from "@/components/dashboard/panel";
 import { TransactionList } from "@/components/dashboard/transaction-list";
-import { ActionButton, ActionForm, DeleteForm, MoneyField, TextField } from "@/components/ui/action-form";
+import { AccountForm } from "@/components/dashboard/account-form";
+import { DeleteForm } from "@/components/ui/action-form";
 import { requireDb } from "@/lib/db/open";
-import { money, monthName } from "@/lib/format";
-import { removeAccount, saveAccount } from "@/lib/money/actions";
+import { amountIn, money, monthName } from "@/lib/format";
+import { removeAccount } from "@/lib/money/actions";
+import { nairaValue } from "@/lib/money/currency";
 import { getAccounts, getMonthTransactions } from "@/lib/money/data";
 import { addMonths, isDate, monthOf, today } from "@/lib/money/dates";
-import type { Account } from "@/lib/money/types";
 
 export const metadata: Metadata = { title: "Accounts" };
 
@@ -17,19 +18,6 @@ const filters = [
   { show: "income", label: "Money in" },
   { show: "expense", label: "Money out" },
 ];
-
-function AccountForm({ account }: { account?: Account }) {
-  return (
-    <ActionForm action={saveAccount}>
-      {account && <input type="hidden" name="id" value={account.id} />}
-      <div className="grid gap-4 min-[601px]:grid-cols-2">
-        <TextField name="name" label="Account name" maxLength={60} defaultValue={account?.name} />
-        <MoneyField name="balance" label="Balance today" defaultValue={account && String(account.balance / 100)} />
-      </div>
-      <ActionButton className="justify-self-start">{account ? "Save" : "Add account"}</ActionButton>
-    </ActionForm>
-  );
-}
 
 export default async function AccountsPage({ searchParams }: PageProps<"/dashboard/accounts">) {
   const params = await searchParams;
@@ -40,7 +28,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/dashboa
   const db = await requireDb();
   const [accounts, transactions] = await Promise.all([getAccounts(db), getMonthTransactions(db, month)]);
   const shown = transactions.filter(({ kind }) => show === "all" || kind === show);
-  const total = accounts.reduce((sum, { balance }) => sum + balance, 0);
+  const total = accounts.reduce((sum, account) => sum + nairaValue(account), 0);
 
   const step = (by: number) => monthOf(addMonths(`${month}-01`, by));
   const link = (toMonth: string, toShow = show) => `/dashboard/accounts?month=${toMonth}&show=${toShow}#activity`;
@@ -62,14 +50,21 @@ export default async function AccountsPage({ searchParams }: PageProps<"/dashboa
                   summary={
                     <span className="flex flex-wrap justify-between gap-x-3 text-[15px]">
                       <span className="font-medium wrap-anywhere">{account.name}</span>
-                      <span className="font-semibold tabular-nums">{money(account.balance)}</span>
+                      <span className="text-right font-semibold tabular-nums">
+                        {amountIn(account.currency, account.balance)}
+                        {account.rate !== null && (
+                          <span className="block text-[13px] font-normal text-mute">
+                            {money(nairaValue(account))} at {money(account.rate)}
+                          </span>
+                        )}
+                      </span>
                     </span>
                   }
                 >
                   <p className="text-sm text-mute">
                     Does the balance not match your bank? Type the real one. It won&apos;t count as income or spending.
                   </p>
-                  <AccountForm key={account.balance} account={account} />
+                  <AccountForm key={`${account.balance} ${account.rate}`} account={account} />
                   <DeleteForm action={removeAccount} id={account.id} label="Delete account" />
                 </Disclosure>
               </li>
