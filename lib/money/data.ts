@@ -1,5 +1,6 @@
 import "server-only";
-import { getMany, getOne, list, query, type Db, type Saved } from "@/lib/db/firestore";
+import { commit, getMany, getOne, list, query, type Db, type Saved, upsert } from "@/lib/db/firestore";
+import type { IncomeKind } from "@/lib/income";
 import { lastMonths } from "./dates";
 import type { Account, Bill, Budget, Goal, Month, Profile, Transaction } from "./types";
 
@@ -31,9 +32,12 @@ const withDefaults = (saved: Partial<Profile> | null): Profile => ({
   taxHeld: saved?.taxHeld ?? 0,
   nextIncome: saved?.nextIncome ?? null,
   defaultAccount: saved?.defaultAccount ?? null,
+  usualIncome: saved?.usualIncome ?? "client",
 });
 
 export const getProfile = async (db: Db) => withDefaults(await getOne<Partial<Profile>>(db, ""));
+
+export const saveUsualIncome = (db: Db, usualIncome: IncomeKind) => commit(db, [upsert(db, "", { usualIncome })]);
 
 /** The profile and the last few months, in one read. */
 export async function getSummary(db: Db, today: string, monthCount: number) {

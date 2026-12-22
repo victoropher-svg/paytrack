@@ -61,9 +61,9 @@ export function effectsOfChange({ add = [], remove = [] }: { add?: Draft[]; remo
   return effects;
 }
 
-/** Tax is held back from client work, and paying tax uses up what was held. */
+/** Tax is held back from client work and sales, and paying tax uses up what was held. */
 export function taxEffect(kind: Transaction["kind"], category: string | null, naira: number, taxRate: number) {
-  if (kind === "income" && category === "client") return Math.round((naira * taxRate) / 100);
+  if (kind === "income" && (category === "client" || category === "sales")) return Math.round((naira * taxRate) / 100);
   if (kind === "expense" && category === "tax") return -naira;
   return 0;
 }

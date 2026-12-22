@@ -6,6 +6,7 @@ import { checkPassword, deleteAccount } from "@/lib/auth/firebase";
 import { endSession, getSession } from "@/lib/auth/session";
 import * as store from "@/lib/db/firestore";
 import type { Data, Db, Write } from "@/lib/db/firestore";
+import { incomeKinds } from "@/lib/income";
 import { categoryLabel, expenseCategories, incomeCategories } from "./categories";
 import { currencyIds, toNaira } from "./currency";
 import { getAccounts, getProfile, getTransaction } from "./data";
@@ -343,15 +344,23 @@ export async function saveSettings(_previous: FormState, form: FormData) {
   });
 }
 
-export async function saveDefaultAccount(_previous: FormState, form: FormData) {
+export async function savePreferences(_previous: FormState, form: FormData) {
   return submit(form, async (db) => {
     const read = readForm(form);
-    const ids = (await getAccounts(db)).map((account) => account.id);
-    const defaultAccount = read.oneOf("defaultAccount", ids, "Choose an account.");
+    const usualIncome = read.oneOf(
+      "usualIncome",
+      incomeKinds.map((kind) => kind.value),
+    );
+    const change: Data = { usualIncome };
+    // Only asked once there's more than one account to choose from.
+    if (form.has("defaultAccount")) {
+      const ids = (await getAccounts(db)).map((account) => account.id);
+      change.defaultAccount = read.oneOf("defaultAccount", ids, "Choose an account.");
+    }
     read.check();
-    await store.commit(db, [store.upsert(db, "", { defaultAccount })]);
+    await store.commit(db, [store.upsert(db, "", change)]);
     refresh();
-    return { saved: "Account saved." };
+    return { saved: "Preferences saved." };
   });
 }
 

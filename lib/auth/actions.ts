@@ -1,6 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { dbFor } from "@/lib/db/open";
+import { asIncomeKind } from "@/lib/income";
+import { saveUsualIncome } from "@/lib/money/data";
 import { AuthError, checkPassword, createAccount, sendPasswordReset } from "./firebase";
 import { assertSessionsWork, endSession, startSession } from "./session";
 import { readEmail, readLogin, readSignup, type FieldErrors } from "./validate";
@@ -36,7 +39,11 @@ export async function signUp(_previous: AuthState, form: FormData): Promise<Auth
   if (Object.keys(errors).length) return { errors, values: { name, email } };
   try {
     assertSessionsWork();
-    await startSession(await createAccount(name, email, password));
+    const login = await createAccount(name, email, password);
+    await startSession(login);
+    const usualIncome = asIncomeKind(form.get("incomeKind"));
+    // Only a preference, so failing to save it mustn't look like a failed sign-up.
+    if (usualIncome) await saveUsualIncome(dbFor(login.idToken), usualIncome).catch(console.error);
   } catch (error) {
     return { message: messageFor(error), values: { name, email } };
   }

@@ -10,7 +10,8 @@ import { changePassword, saveName } from "@/lib/auth/profile-actions";
 import { getSession } from "@/lib/auth/session";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validate";
 import { requireDb } from "@/lib/db/open";
-import { saveDefaultAccount } from "@/lib/money/actions";
+import { incomeKinds } from "@/lib/income";
+import { savePreferences } from "@/lib/money/actions";
 import { getAccounts, getProfile } from "@/lib/money/data";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function ProfilePage() {
   const db = await requireDb();
   const user = (await getSession()) ?? redirect("/login");
-  const [accounts, { defaultAccount }] = await Promise.all([getAccounts(db), getProfile(db)]);
+  const [accounts, { defaultAccount, usualIncome }] = await Promise.all([getAccounts(db), getProfile(db)]);
   return (
     <>
       <PageTitle title="Profile" />
@@ -61,18 +62,24 @@ export default async function ProfilePage() {
         <Panel id="preferences" title="Preferences">
           <div className="grid gap-6">
             <ThemeChoice />
-            {accounts.length > 1 && (
-              <ActionForm action={saveDefaultAccount}>
+            <ActionForm action={savePreferences}>
+              <SelectField
+                name="usualIncome"
+                label="How money reaches you"
+                options={incomeKinds.map(({ value, label }) => ({ value, label }))}
+                defaultValue={usualIncome}
+              />
+              {accounts.length > 1 && (
                 <SelectField
                   name="defaultAccount"
                   label="Account to start with"
                   options={accounts.map(({ id, name }) => ({ value: id, label: name }))}
                   defaultValue={accounts.some(({ id }) => id === defaultAccount) ? defaultAccount! : accounts[0].id}
                 />
-                <p className="-mt-2 text-sm text-mute">Already chosen when you add a transaction.</p>
-                <ActionButton className="justify-self-start">Save account</ActionButton>
-              </ActionForm>
-            )}
+              )}
+              <p className="-mt-2 text-sm text-mute">Already chosen for you when you add a transaction.</p>
+              <ActionButton className="justify-self-start">Save preferences</ActionButton>
+            </ActionForm>
             <p className="text-[15px] text-ink-2">
               Your next income date and tax rate are in{" "}
               <Link href="/dashboard/settings" className="font-semibold underline underline-offset-3">

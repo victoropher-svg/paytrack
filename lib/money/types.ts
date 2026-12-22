@@ -1,3 +1,5 @@
+import type { IncomeKind } from "@/lib/income";
+
 /**
  * Every amount is a whole number of kobo, or of cents for a foreign account, so
  * sums never pick up rounding errors. Dates are "2026-12-31".
@@ -60,4 +62,10 @@ export type Budget = { id: string; limit: number };
 /** The ID is the month, "2026-12". Kept up to date with every transaction. */
 export type Month = { id: string; income: number; spending: number; categories: Record<string, number> };
 
-export type Profile = { taxRate: number; taxHeld: number; nextIncome: string | null; defaultAccount: string | null };
+export type Profile = {
+  taxRate: number;
+  taxHeld: number;
+  nextIncome: string | null;
+  defaultAccount: string | null;
+  usualIncome: IncomeKind;
+};

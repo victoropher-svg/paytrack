@@ -110,7 +110,7 @@ export function MonthStats({
     {
       label: "Tax set aside",
       amount: Math.max(0, taxHeld),
-      note: taxRate ? `${taxRate}% of client work` : "Set a rate in Settings",
+      note: taxRate ? `${taxRate}% of client work and sales` : "Set a rate in Settings",
     },
     {
       label: "In goals",

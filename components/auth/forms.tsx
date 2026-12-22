@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { TransitionLink } from "@/components/transitions/transition-link";
 import { logIn, requestPasswordReset, signUp } from "@/lib/auth/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validate";
+import type { IncomeKind } from "@/lib/income";
 import { Field, FormMessage, SubmitButton } from "@/components/ui/field";
 
 const formClass = "mt-8 grid gap-5";
@@ -43,10 +44,11 @@ export function LoginForm() {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ incomeKind }: { incomeKind: IncomeKind | null }) {
   const [{ message, errors, values }, action] = useActionState(signUp, {});
   return (
     <form action={action} noValidate className={formClass}>
+      {incomeKind && <input type="hidden" name="incomeKind" value={incomeKind} />}
       <FormMessage>{message}</FormMessage>
       <Field
         name="name"

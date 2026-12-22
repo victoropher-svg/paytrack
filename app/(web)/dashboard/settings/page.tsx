@@ -29,7 +29,7 @@ export default async function SettingsPage() {
               name="taxRate"
               label="Tax to hold back (%)"
               inputMode="numeric"
-              hint="Taken from every client payment you add from now on. Use 0 for none."
+              hint="Taken from every client payment and business sale you add from now on. Use 0 for none."
               defaultValue={String(taxRate)}
             />
             <ActionButton className="justify-self-start">Save</ActionButton>

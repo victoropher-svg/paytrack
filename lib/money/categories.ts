@@ -14,6 +14,7 @@ export const expenseCategories = {
 export const incomeCategories = {
   client: "Client work",
   salary: "Salary",
+  sales: "Business sales",
   gift: "Gift",
   refund: "Refund",
   other: "Other",

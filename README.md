@@ -87,7 +87,7 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 **Motion never hides content by default.** Sections fade in as you scroll, but only a script ever hides them, and only the ones still below the screen. If the script doesn't run, the page is simply there. The FAQ is a real `<details>` that slides when it can, and GSAP drives the parallax from the first scroll on. All of it is off for reduced motion.
 
-**Installing adds an icon, not an offline copy.** PayTrack can be installed from the browser. Its [service worker](public/sw.js) stores one page, which says you're offline. It never stores a balance, because an old one would look like a current one.
+**Installing adds an icon, not an offline copy.** PayTrack can be installed from the browser. It opens on a [welcome screen](app/%28web%29/welcome/page.tsx), or on the dashboard for anyone still logged in. Its [service worker](public/sw.js) stores one page, which says you're offline. It never stores a balance, because an old one would look like a current one.
 
 ## Measured
 

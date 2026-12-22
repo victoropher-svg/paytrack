@@ -32,6 +32,7 @@ type TransactionFormProps = {
   kind: TransactionKind;
   /** Ignored if it has since been deleted. */
   defaultAccount?: string | null;
+  usualIncome?: string;
   /** The transaction being corrected, if this isn't a new one. */
   old?: Transaction;
   /** For the running preview. Left out when correcting. */
@@ -42,7 +43,16 @@ type TransactionFormProps = {
  * All three kinds are on the page and CSS shows one, so changing your mind keeps
  * what you typed, and the form works without JavaScript.
  */
-export function TransactionForm({ id, accounts, today, kind, defaultAccount, old, preview }: TransactionFormProps) {
+export function TransactionForm({
+  id,
+  accounts,
+  today,
+  kind,
+  defaultAccount,
+  usualIncome = "client",
+  old,
+  preview,
+}: TransactionFormProps) {
   const first = accounts.find((account) => account.id === defaultAccount) ?? accounts[0];
   const accountOptions = accounts.map(({ id, name, currency, balance }) => ({
     value: id,
@@ -82,7 +92,7 @@ export function TransactionForm({ id, accounts, today, kind, defaultAccount, old
           name="incomeCategory"
           label="Category"
           options={toOptions(incomeCategories)}
-          defaultValue={old?.kind === "income" ? old.category! : "client"}
+          defaultValue={old?.kind === "income" ? old.category! : usualIncome}
         />
       </div>
 
