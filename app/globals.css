@@ -5,6 +5,7 @@
 /* Theme values, taken one for one from the design's light and dark artboards. */
 :root {
   color-scheme: light;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --page: #ffffff;
   --surface: #f5f7fb;
   --ink: #0a0f1f;
@@ -178,23 +179,118 @@
   }
 }
 
-/* Cards rise into place as they enter the screen. CSS scroll timelines do the
-   work, so there is no script and no hidden content where they're unsupported.
-   Uses `translate`, leaving `transform` free for the hover lift. */
-@utility rise {
+/* Plays once when the page opens. */
+@utility enter {
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
+    animation: rise-in 0.8s var(--ease-settle) var(--enter-delay, 0s) backwards;
+  }
+}
+
+/* Bars and lines that fill in. Inside a [data-reveal] they wait for it. */
+@utility fill-in {
+  transform-origin: left;
+  animation: fill-in 0.9s var(--ease-settle) 0.25s backwards;
+}
+
+@utility grow-up {
+  transform-origin: bottom;
+  animation: grow-up 0.7s var(--ease-settle) backwards;
+}
+
+@utility draw {
+  stroke-dasharray: 1;
+  animation: draw 1.6s var(--ease-settle) 0.4s backwards;
+}
+
+/* A dialog that eases in and, where the browser allows it, out. */
+@utility pop-up {
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  transition:
+    opacity 0.25s ease-in-out,
+    transform 0.3s var(--ease-settle),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.3s ease-in-out,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+  &[open],
+  &[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+    &[open]::backdrop {
+      opacity: 0;
     }
   }
 }
 
-@keyframes rise {
+/* Set by scroll-effects.tsx. Hidden elements don't move, so they can't upset scroll measurements. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal][data-shown="no"] {
+    opacity: 0;
+  }
+  [data-reveal][data-shown="no"] .fill-in,
+  [data-reveal][data-shown="no"] .draw {
+    animation: none;
+  }
+  [data-reveal][data-shown="yes"] {
+    animation: rise-in 0.85s var(--ease-settle) var(--reveal-delay, 0s) backwards;
+  }
+  [data-reveal="zoom"][data-shown="yes"] {
+    animation-name: zoom-in;
+  }
+
+  /* The dashboard's cards arrive one after another. */
+  .app-enter > * {
+    animation: rise-in 0.6s var(--ease-settle) backwards;
+  }
+  .app-enter > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .app-enter > :nth-child(n + 3) {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes rise-in {
   from {
-    translate: 0 56px;
-    scale: 0.975;
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.93);
+  }
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

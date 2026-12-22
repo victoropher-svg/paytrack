@@ -26,7 +26,7 @@ export function RemindersVisual() {
           {Array.from({ length: WEEKS }, (_, week) => (
             <span
               key={week}
-              className={`h-2 flex-1 rounded-full ${week < CURRENT_WEEK ? "bg-royal" : "bg-[#e4e8f0]"}`}
+              className={`fill-in h-2 flex-1 rounded-full ${week < CURRENT_WEEK ? "bg-royal" : "bg-[#e4e8f0]"}`}
             />
           ))}
         </div>

@@ -5,8 +5,13 @@ import type { CtaSection } from "@/lib/content/types";
 export function Cta({ anchor, heading, ctaLabel, ctaHref, note }: CtaSection) {
   return (
     <section id={anchor ?? undefined} className="wrap pt-30">
-      <div className="relative flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#0b1e73_0%,#1f45d6_55%,#4e86ff_100%)] p-[clamp(28px,6vw,80px)] text-white">
-        <Mark size={420} coin="#fff" className="absolute -right-15 -bottom-30 opacity-16" />
+      <div
+        data-reveal="zoom"
+        className="relative flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#0b1e73_0%,#1f45d6_55%,#4e86ff_100%)] p-[clamp(28px,6vw,80px)] text-white"
+      >
+        <div data-drift="-140" className="absolute -right-15 -bottom-40 opacity-16">
+          <Mark size={420} coin="#fff" />
+        </div>
         <h2 className="display relative max-w-[640px] text-[clamp(36px,5vw,68px)] leading-none">{heading}</h2>
         <div className="relative flex flex-col gap-3">
           <TransitionLink

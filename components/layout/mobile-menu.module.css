@@ -1,0 +1,80 @@
+/* The panel unrolls from under the header, then its links follow. */
+.panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-12px);
+  clip-path: inset(0 0 100% 0 round 22px);
+  transition:
+    clip-path 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.25s ease-in-out,
+    visibility 0s 0.4s;
+}
+
+.panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  /* Below zero, so the shadow isn't cut off. */
+  clip-path: inset(0 -40px -80px -40px round 22px);
+  transition-delay: 0s;
+}
+
+.item {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.2s ease-in-out,
+    transform 0.2s ease-in-out;
+}
+
+.panel[data-open="true"] .item {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.4s;
+  transition-delay: calc(90ms + var(--order) * 45ms);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(7 10 22 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease-in-out;
+}
+
+.backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Three lines that fold into a cross. */
+.bar {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease-in-out;
+}
+
+.bar:nth-child(1) {
+  transform: translateY(-5px);
+}
+.bar:nth-child(3) {
+  transform: translateY(5px);
+}
+[aria-expanded="true"] .bar:nth-child(1) {
+  transform: rotate(45deg);
+}
+[aria-expanded="true"] .bar:nth-child(2) {
+  opacity: 0;
+}
+[aria-expanded="true"] .bar:nth-child(3) {
+  transform: rotate(-45deg);
+}

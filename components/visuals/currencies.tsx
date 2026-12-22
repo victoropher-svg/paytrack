@@ -57,7 +57,7 @@ export function CurrenciesVisual() {
             </p>
             <p className="mt-2 text-sm text-mute tabular-nums">{account.note}</p>
           </div>
-          <svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" className="block h-12 w-full">
+          <svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" className="fill-in block h-12 w-full">
             <polyline
               points={account.points}
               fill="none"

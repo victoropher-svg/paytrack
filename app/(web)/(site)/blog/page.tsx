@@ -23,7 +23,7 @@ export default async function BlogPage() {
 
       <ul className="mt-14 grid gap-3.5 min-[901px]:grid-cols-2">
         {posts.map((post, index) => (
-          <li key={post.slug} className="first:min-[901px]:col-span-2">
+          <li key={post.slug} data-reveal className="first:min-[901px]:col-span-2">
             <article
               className={`lift group relative grid h-full overflow-hidden rounded-[32px] border border-line bg-surface ${
                 index === 0 ? "min-[901px]:grid-cols-2" : "grid-rows-[auto_1fr]"

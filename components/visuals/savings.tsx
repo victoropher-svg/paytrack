@@ -6,7 +6,7 @@ export function SavingsVisual() {
         <p className="text-sm whitespace-nowrap text-mute tabular-nums">₦420k of ₦1.2m</p>
       </div>
       <div aria-hidden="true" className="mt-3 h-2.5 overflow-hidden rounded-full bg-chip">
-        <span className="block h-full w-[35%] rounded-full bg-linear-to-r from-[#1631b8] to-[#4a7bff]" />
+        <span className="fill-in block h-full w-[35%] rounded-full bg-linear-to-r from-[#1631b8] to-[#4a7bff]" />
       </div>
       <p className="eyebrow mt-4 text-[11px] text-mute">Plans that fit ₦100k a month</p>
       <ul className="mt-2.5 flex flex-col gap-2 text-[15px]">

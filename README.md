@@ -85,7 +85,9 @@ To publish a new landing page, create a **Landing page** in the Studio, give it 
 
 **A foreign payment keeps its own rate.** Last month's income shouldn't change because the naira moved, so each payment stores the rate it arrived at. What's still in the account is counted at a separate rate that its owner updates. Converting is a transfer with two amounts, so the bank's real rate is always the one recorded.
 
-**Small motion stays in CSS.** Reveals use `animation-timeline: view()` and the FAQ uses `<details>`, so neither needs JavaScript. Browsers without scroll timelines show the content straight away.
+**Motion never hides content by default.** Sections fade in as you scroll, but only a script ever hides them, and only the ones still below the screen. If the script doesn't run, the page is simply there. The FAQ is a real `<details>` that slides when it can, and GSAP drives the parallax from the first scroll on. All of it is off for reduced motion.
+
+**Installing adds an icon, not an offline copy.** PayTrack can be installed from the browser. Its [service worker](public/sw.js) stores one page, which says you're offline. It never stores a balance, because an old one would look like a current one.
 
 ## Measured
 

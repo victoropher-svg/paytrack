@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AnimatedDetails } from "@/components/ui/animated-details";
 
 export function Panel({
   id,
@@ -52,18 +53,17 @@ export function Disclosure({
   className?: string;
 }) {
   return (
-    <details open={isOpen} className={`group ${className}`}>
-      <summary className="flex min-h-14 list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1">{summary}</span>
-        <span
-          aria-hidden="true"
-          className="grid size-8 flex-none place-items-center rounded-full bg-ink/6 text-lg transition-transform group-open:rotate-45"
-        >
-          +
-        </span>
-      </summary>
-      <div className="grid gap-4 pt-2 pb-5">{children}</div>
-    </details>
+    <AnimatedDetails
+      isOpen={isOpen}
+      className={className}
+      summary={<span className="min-w-0 flex-1">{summary}</span>}
+      summaryClassName="min-h-14 gap-3 py-2"
+      markerClassName="size-8 bg-ink/6 text-lg"
+      // A little room at the sides, or the sliding box would cut off focus outlines.
+      contentClassName="grid gap-4 px-1 pt-2 pb-5"
+    >
+      {children}
+    </AnimatedDetails>
   );
 }
 
@@ -71,7 +71,7 @@ export function Meter({ used, color = "text-royal" }: { used: number; color?: st
   return (
     <span aria-hidden="true" className={`block h-2.5 overflow-hidden rounded-full bg-ink/7 ${color}`}>
       <span
-        className="block h-full rounded-full bg-current"
+        className="fill-in block h-full rounded-full bg-current"
         style={{ width: `${Math.min(1, Math.max(0, used)) * 100}%` }}
       />
     </span>

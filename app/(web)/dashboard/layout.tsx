@@ -18,7 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Sidebar user={user} />
       <main
         id="main"
-        className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 pb-32 min-[1001px]:p-7 min-[1001px]:pb-12"
+        className="app-enter mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 pb-32 min-[1001px]:p-7 min-[1001px]:pb-12"
       >
         {children}
       </main>

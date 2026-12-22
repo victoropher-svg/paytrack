@@ -66,7 +66,7 @@ function Card({ eyebrow, heading, body, chips, tone, visual, image, width }: Fea
   );
 
   return (
-    <div className={`rise flex min-w-0 flex-wrap gap-3.5 ${isHalf ? "flex-[1_1_min(420px,100%)]" : "w-full"}`}>
+    <div data-reveal className={`flex min-w-0 flex-wrap gap-3.5 ${isHalf ? "flex-[1_1_min(420px,100%)]" : "w-full"}`}>
       {image && (
         <Photo
           image={image}

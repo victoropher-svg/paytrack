@@ -40,7 +40,7 @@ export function Steps({ anchor, eyebrow, heading, body, ctaLabel, ctaHref, image
       </svg>
       <div className="wrap pt-15 pb-27">
         <div className="flex flex-wrap items-center gap-12">
-          <div className="flex-[1_1_min(440px,100%)]">
+          <div data-reveal className="flex-[1_1_min(440px,100%)]">
             <p className="eyebrow text-[#9fb4ff]">{eyebrow}</p>
             <h2 className="display mt-4 text-[clamp(38px,5vw,72px)] leading-[0.98] tracking-[-0.05em]">{heading}</h2>
             <p className="mt-5 max-w-[480px] text-lg leading-[1.55] text-[#b9c0d4]">{body}</p>
@@ -58,6 +58,7 @@ export function Steps({ anchor, eyebrow, heading, body, ctaLabel, ctaHref, image
             <Photo
               image={image}
               sizes="(max-width: 900px) 100vw, 620px"
+              data-reveal="zoom"
               className="h-auto min-h-[480px] min-w-0 flex-[1_1_min(380px,100%)] rounded-[32px] border border-white/12 object-cover"
             />
           )}
@@ -66,7 +67,8 @@ export function Steps({ anchor, eyebrow, heading, body, ctaLabel, ctaHref, image
           {steps.map((step, index) => (
             <li
               key={step._key}
-              className="rise flex min-h-[230px] flex-col justify-between gap-6 rounded-[26px] border border-white/10 bg-white/5 p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
+              data-reveal
+              className="flex min-h-[230px] flex-col justify-between gap-6 rounded-[26px] border border-white/10 bg-white/5 p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
             >
               <div aria-hidden="true">{stepVisuals[step.visual]}</div>
               <div>

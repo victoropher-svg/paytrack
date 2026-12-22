@@ -52,11 +52,6 @@ export const SunIcon = (props: IconProps) => (
     <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
   </Icon>
 );
-export const MenuIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </Icon>
-);
 export const ArrowIcon = (props: IconProps) => (
   <Icon strokeWidth="2.4" {...props}>
     <path d="M5 12h14M13 6l6 6-6 6" />

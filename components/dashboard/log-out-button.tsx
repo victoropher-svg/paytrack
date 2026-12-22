@@ -34,7 +34,7 @@ export function LogOutButton() {
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}
-        className="m-auto w-[min(400px,calc(100vw-32px))] rounded-[30px] border border-line bg-card text-ink backdrop:bg-[#070a16]/60"
+        className="pop-up m-auto w-[min(400px,calc(100vw-32px))] rounded-[30px] border border-line bg-card text-ink backdrop:bg-[#070a16]/60"
       >
         <div className="p-6">
           <h2 id={titleId} className="text-2xl font-bold tracking-[-0.03em]">

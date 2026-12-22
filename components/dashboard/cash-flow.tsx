@@ -81,11 +81,11 @@ export function CashFlow({ months }: { months: Month[] }) {
             >
               <span className="flex h-[188px] items-end justify-center gap-[3px] rounded-t-[14px] border-b border-ink/10 transition-colors group-hover:bg-ink/4 group-aria-pressed:bg-ink/7">
                 <span
-                  className="w-[34%] max-w-4 rounded-t-md bg-ink"
+                  className="grow-up w-[34%] max-w-4 rounded-t-md bg-ink"
                   style={{ height: `${(month.income / top) * 100}%` }}
                 />
                 <span
-                  className="w-[34%] max-w-4 rounded-t-md bg-bar"
+                  className="grow-up w-[34%] max-w-4 rounded-t-md bg-bar"
                   style={{ height: `${(month.spending / top) * 100}%` }}
                 />
               </span>
