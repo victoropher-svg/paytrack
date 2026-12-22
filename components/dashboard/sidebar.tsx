@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { TransitionLink } from "@/components/transitions/transition-link";
-import { LogOutIcon, SettingsIcon } from "@/components/ui/icons";
+import { SettingsIcon } from "@/components/ui/icons";
 import { Mark } from "@/components/ui/logo";
-import { logOut } from "@/lib/auth/actions";
 import type { FirebaseUser } from "@/lib/auth/firebase";
+import { LogOutButton } from "./log-out-button";
 import { SideNav } from "./nav";
 
 /** A side rail on wide screens, a plain top bar on small ones. */
@@ -45,15 +45,7 @@ export function Sidebar({ user }: { user: FirebaseUser }) {
           >
             <SettingsIcon size={18} />
           </Link>
-          <form action={logOut} className="flex-1">
-            <button
-              type="submit"
-              className="press flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold"
-            >
-              <LogOutIcon size={16} />
-              <span className="max-[420px]:sr-only">Log out</span>
-            </button>
-          </form>
+          <LogOutButton />
         </div>
       </div>
     </aside>
