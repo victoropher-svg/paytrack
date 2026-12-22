@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { TransitionLink } from "@/components/transitions/transition-link";
+import { ArrowIcon } from "@/components/ui/icons";
 import { Highlighted } from "@/components/ui/highlighted";
 import { Mark } from "@/components/ui/logo";
 
@@ -17,7 +18,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </TransitionLink>
           <ThemeToggle className="border-line bg-card" />
         </header>
-        <main className="mx-auto my-auto w-full max-w-[420px] py-12">{children}</main>
+        <main className="mx-auto my-auto w-full max-w-[420px] py-12">
+          <TransitionLink
+            href="/"
+            className="group mb-8 inline-flex h-11 items-center gap-2 text-[15px] font-semibold text-ink-2 transition-colors hover:text-ink"
+          >
+            <span className="rotate-180 transition-transform group-hover:-translate-x-1">
+              <ArrowIcon size={16} />
+            </span>
+            Back to website
+          </TransitionLink>
+          {children}
+        </main>
       </div>
 
       {/* The onboarding artboard, given a side of its own. */}

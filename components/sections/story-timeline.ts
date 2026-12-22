@@ -4,8 +4,12 @@ import { naira } from "@/lib/format";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Reduced motion and very short screens keep the static layout. The CSS that reserves space uses the same rule. */
-const CAN_PIN = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
+/**
+ * Reduced motion and short screens keep the static layout. Phones need more height,
+ * because the panel stacks. The CSS that reserves space uses the same rule.
+ */
+const CAN_PIN =
+  "(prefers-reduced-motion: no-preference) and (min-height: 650px), (prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 901px)";
 
 /** Pins the story and ties it to the scroll position. Returns a function that undoes everything. */
 export function startStory(section: HTMLElement, balances: number[]) {

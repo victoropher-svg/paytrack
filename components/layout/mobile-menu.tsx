@@ -35,7 +35,7 @@ export function MobileMenu() {
         aria-label="Mobile"
         data-open={isOpen}
         inert={!isOpen}
-        className={`${styles.panel} absolute inset-x-0 top-full z-30 mt-2 rounded-[22px] px-5 pt-2 pb-5 text-lg font-semibold shadow-2xl`}
+        className={`${styles.panel} absolute inset-x-0 top-full z-30 max-h-[calc(100dvh-var(--nav-space)-12px)] overflow-y-auto overscroll-contain mt-2 rounded-[22px] px-5 pt-2 pb-5 text-lg font-semibold shadow-2xl`}
         style={{ background: "var(--hero-bar)" }}
       >
         <ul>

@@ -1,7 +1,8 @@
 /* One screen for the pinned stage, plus the distance it stays pinned: 70% of a
    screen per beat. Reserved up front so the page is the same height before and
    after GSAP arrives. Same conditions as CAN_PIN in story-timeline.ts. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 650px),
+  (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 901px) {
   .story {
     min-height: calc(100svh + var(--beats) * 70svh);
   }
@@ -59,10 +60,12 @@
 /* Live: one beat at a time, stacked in the same cell. */
 .stage[data-live] {
   height: 100svh;
+  /* The navbar stays on screen, so the panel is centred in what's left. */
+  padding-top: calc(var(--nav-space) + 8px);
 }
 
 .stage[data-live] .panel {
-  min-height: min(620px, calc(100svh - 48px));
+  min-height: min(620px, calc(100svh - var(--nav-space) - 32px));
 }
 
 .stage[data-live] .beat {
@@ -84,7 +87,8 @@
 
 @media (max-width: 900px) {
   .stage[data-live] .panel {
-    gap: 20px;
+    gap: 14px;
+    padding-block: 16px;
     align-content: center;
   }
   .stage[data-live] .beat {

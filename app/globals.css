@@ -5,6 +5,8 @@
 /* Theme values, taken one for one from the design's light and dark artboards. */
 :root {
   color-scheme: light;
+  /* The top of the screen that the fixed navbar covers. */
+  --nav-space: 88px;
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --page: #ffffff;
   --surface: #f5f7fb;
@@ -99,6 +101,13 @@
   :focus-visible {
     outline: 2px solid #4a7bff;
     outline-offset: 3px;
+  }
+
+  /* Tabbing backwards shouldn't stop on something behind the fixed navbar. */
+  a,
+  button,
+  summary {
+    scroll-margin-top: calc(var(--nav-space) + 8px);
   }
 
   :target {

@@ -6,7 +6,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   return (
-    <div className="relative z-20 px-3 pt-3">
+    <div data-site-header className="sticky top-0 z-20 px-3 pt-3">
       <header
         className="relative rounded-[22px] text-white shadow-[0_20px_40px_-28px_rgb(11_30_115/0.7)]"
         style={{ background: "var(--hero-bar)" }}
