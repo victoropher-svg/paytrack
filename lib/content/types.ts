@@ -19,7 +19,7 @@ type SectionBase<T extends string> = { _type: T; _key: string; anchor?: string |
 
 export type Tone = "blue" | "violet" | "sky" | "slate" | "brand";
 
-export type CardVisual = "none" | "currencies" | "accounts" | "plans" | "savings" | "reminders" | "invoices";
+export type CardVisual = "none" | "currencies" | "accounts" | "bills" | "goals" | "cashFlow" | "tax";
 
 export type HeroSection = SectionBase<"hero"> & {
   heading: string;
@@ -34,7 +34,7 @@ export type HeroSection = SectionBase<"hero"> & {
   panelBody: string;
 };
 
-export type TrustIcon = "currencies" | "lock" | "offline" | "shield";
+export type TrustIcon = "currencies" | "lock" | "install" | "shield";
 
 export type TrustStripSection = SectionBase<"trustStrip"> & {
   items: { _key: string; icon: TrustIcon; title: string; body: string }[];

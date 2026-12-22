@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { LockIcon } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/photo";
 import { AccountsVisual } from "@/components/visuals/accounts";
+import { BillsVisual } from "@/components/visuals/bills";
+import { CashFlowVisual } from "@/components/visuals/cash-flow";
 import { CurrenciesVisual } from "@/components/visuals/currencies";
-import { InvoicesVisual } from "@/components/visuals/invoices";
-import { PlansVisual } from "@/components/visuals/plans";
-import { RemindersVisual } from "@/components/visuals/reminders";
-import { SavingsVisual } from "@/components/visuals/savings";
+import { GoalsVisual } from "@/components/visuals/goals";
+import { TaxVisual } from "@/components/visuals/tax";
 import type { CardVisual, FeatureCard, FeatureCardsSection, Tone } from "@/lib/content/types";
 
 const tones: Record<Tone, string> = {
@@ -17,13 +17,14 @@ const tones: Record<Tone, string> = {
   brand: "bg-[linear-gradient(160deg,#0b1e73_0%,#1f45d6_52%,#2f64e6_100%)] text-white",
 };
 
-const visuals: Record<Exclude<CardVisual, "plans">, ReactNode> = {
+const visuals: Record<CardVisual, ReactNode> = {
   none: null,
   currencies: <CurrenciesVisual />,
   accounts: <AccountsVisual />,
-  savings: <SavingsVisual />,
-  reminders: <RemindersVisual />,
-  invoices: <InvoicesVisual />,
+  bills: <BillsVisual />,
+  goals: <GoalsVisual />,
+  cashFlow: <CashFlowVisual />,
+  tax: <TaxVisual />,
 };
 
 export function FeatureCards({ anchor, cards }: FeatureCardsSection) {
@@ -54,7 +55,7 @@ function Card({ eyebrow, heading, body, chips, tone, visual, image, width }: Fea
           {chips.map((chip, index) => (
             <li
               key={chip}
-              className="flex h-[38px] items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm font-semibold text-ink"
+              className="flex min-h-[38px] items-center gap-2 rounded-[19px] py-1.5 border border-line bg-card px-3.5 text-sm font-semibold text-ink"
             >
               {index === 0 && visual === "accounts" && <LockIcon size={15} />}
               {chip}
@@ -85,16 +86,9 @@ function Card({ eyebrow, heading, body, chips, tone, visual, image, width }: Fea
             className="absolute -top-36 -right-30 h-[700px] w-40 -rotate-32 bg-[linear-gradient(180deg,transparent,rgb(159_224_255/0.4)_50%,transparent)]"
           />
         )}
-        {visual === "plans" ? (
-          // The plan picker sits under the copy and drives the panel beside it.
-          <PlansVisual>{copy}</PlansVisual>
-        ) : (
-          <>
-            <div className={`relative ${stacked ? "" : "flex-[1_1_min(380px,100%)]"}`}>{copy}</div>
-            {visual !== "none" && (
-              <div className={`relative min-w-0 ${stacked ? "" : "flex-[1_1_min(400px,100%)]"}`}>{visuals[visual]}</div>
-            )}
-          </>
+        <div className={`relative ${stacked ? "" : "flex-[1_1_min(380px,100%)]"}`}>{copy}</div>
+        {visuals[visual] && (
+          <div className={`relative min-w-0 ${stacked ? "" : "flex-[1_1_min(400px,100%)]"}`}>{visuals[visual]}</div>
         )}
       </article>
     </div>

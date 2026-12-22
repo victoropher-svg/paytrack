@@ -61,8 +61,8 @@ export function Footer() {
       </nav>
 
       <div className="flex w-full flex-wrap justify-between gap-3 border-t border-line pt-7 text-sm text-mute">
-        <span>PayTrack is a concept project, not a real product.</span>
-        <span>All figures, names and rates are samples.</span>
+        <span>PayTrack is a portfolio project. The app works; the company is made up.</span>
+        <span>Figures and names on this website are samples.</span>
       </div>
     </footer>
   );

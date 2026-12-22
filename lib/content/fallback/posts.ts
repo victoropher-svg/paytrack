@@ -54,7 +54,7 @@ export const fallbackPosts: Post[] = [
       ),
       quote("The useful question isn't “how much do I have?” It's “how much of this is still mine?”"),
       p(
-        "That is the only calculation PayTrack puts on its home screen. Tap the number and every line of the sum is there, so you never have to take it on trust.",
+        "That calculation sits at the top of PayTrack's home screen, with every line of the sum underneath, so you never have to take it on trust.",
       ),
     ],
   },

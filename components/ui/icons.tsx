@@ -25,9 +25,10 @@ export const LockIcon = (props: IconProps) => (
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
   </Icon>
 );
-export const SignalIcon = (props: IconProps) => (
+export const PhoneIcon = (props: IconProps) => (
   <Icon {...props}>
-    <path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01" />
+    <rect x="6" y="2" width="12" height="20" rx="3" />
+    <path d="M12 7v7M9 11.5l3 3 3-3M11 18.5h2" />
   </Icon>
 );
 export const ShieldIcon = (props: IconProps) => (

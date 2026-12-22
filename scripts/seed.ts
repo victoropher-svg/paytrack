@@ -1,8 +1,9 @@
 /**
  * Copies the bundled content into Sanity, so the Studio starts with the real
- * site instead of a blank page. Existing documents are left alone.
+ * site instead of a blank page.
  *
- *   npm run seed
+ *   npm run seed               leaves existing documents alone
+ *   npm run seed -- --replace  overwrites them, edits made in the Studio included
  */
 import { createReadStream } from "node:fs";
 import { basename, join } from "node:path";
@@ -11,6 +12,8 @@ import { fallbackPages } from "../lib/content/fallback/pages";
 import { fallbackPosts } from "../lib/content/fallback/posts";
 import { landingPageToSanity, postToSanity } from "../lib/content/to-sanity";
 import { apiVersion, dataset, projectId } from "../sanity/env";
+
+const shouldReplace = process.argv.includes("--replace");
 
 async function main() {
   const token = process.env.SANITY_WRITE_TOKEN;
@@ -35,7 +38,8 @@ async function main() {
     ...fallbackPosts.map((post) => postToSanity(post, uploadImage)),
   ]);
   for (const { _id, ...document } of documents) {
-    await client.createIfNotExists({ _id: _id!, ...document });
+    if (shouldReplace) await client.createOrReplace({ _id: _id!, ...document });
+    else await client.createIfNotExists({ _id: _id!, ...document });
     console.log(`✓ ${_id}`);
   }
 }

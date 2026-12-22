@@ -50,7 +50,7 @@ const trustStrip = defineType({
                 list: [
                   { title: "Currencies", value: "currencies" },
                   { title: "Lock", value: "lock" },
-                  { title: "Signal", value: "offline" },
+                  { title: "Phone", value: "install" },
                   { title: "Shield", value: "shield" },
                 ],
               },
@@ -165,7 +165,7 @@ const featureCards = defineType({
               title: "Product visual",
               type: "string",
               initialValue: "none",
-              options: { list: ["none", "currencies", "accounts", "plans", "savings", "reminders", "invoices"] },
+              options: { list: ["none", "currencies", "accounts", "bills", "goals", "cashFlow", "tax"] },
               validation: (rule) => rule.required(),
             }),
             defineField({
